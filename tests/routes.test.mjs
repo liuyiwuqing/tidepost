@@ -192,6 +192,70 @@ test('终关：含两类门、par>=7、两类门均在最短解上', () => {
   assert.deepEqual([...crossed].sort(), ['A', 'B'])
 })
 
+function passesThroughH(level, path) {
+  const flat = level.rows.join('')
+  const h = flat.indexOf('H')
+  let s = rawStart(level)
+  for (const d of path) {
+    const target = slideTo(level, s.boat, d, s.tide)
+    if (target !== s.boat) {
+      const cells = pathBetween(level, s.boat, target, d)
+      if (cells.includes(h) && target !== h) return true
+      const remaining = new Set(s.remaining)
+      for (const i of cells) remaining.delete(i)
+      s = { boat: target, remaining, tide: s.tide === 'high' ? 'low' : 'high' }
+    }
+  }
+  return false
+}
+
+test('章节方形规格：1-4 为 5x5，5-8 为 5x5/6x6，9-12 为 6x6/7x7', () => {
+  for (let i = 0; i < levels.length; i++) {
+    const lv = levels[i]
+    const h = lv.rows.length
+    const w = lv.rows[0].length
+    assert.equal(h, w, '第 ' + i + ' 关必须方形，实为 ' + h + 'x' + w)
+    if (i <= 3) assert.equal(h, 5, '第 ' + i + ' 关应 5x5')
+    else if (i <= 7) assert.ok(h === 5 || h === 6, '第 ' + i + ' 关应 5x5 或 6x6')
+    else assert.ok(h === 6 || h === 7, '第 ' + i + ' 关应 6x6 或 7x7')
+  }
+})
+
+test('章节门与站：7-8 关用潮门，9-12 关每关两类门且 2-4 站', () => {
+  for (let i = 6; i < levels.length; i++) {
+    const flat = levels[i].rows.join('')
+    if (i >= 8) {
+      const mCount = [...flat].filter((c) => c === 'M').length
+      assert.ok(mCount >= 2 && mCount <= 4, '第 ' + i + ' 关应 2-4 站，实为 ' + mCount)
+    }
+    if (i <= 7) {
+      assert.ok(flat.includes('A') || flat.includes('B'), '第 ' + i + ' 关应使用潮门')
+    } else {
+      assert.ok(flat.includes('A') && flat.includes('B'), '第 ' + i + ' 关应含两类门')
+    }
+  }
+})
+
+test('中后段挑战：7-11 关 par 约 4-7 且最短解各不相同', () => {
+  const paths = []
+  for (let i = 6; i <= 10; i++) {
+    const sol = bfs(levels[i])
+    assert.ok(sol, '第 ' + i + ' 关无解')
+    assert.ok(sol.par >= 4 && sol.par <= 7, '第 ' + i + ' 关 par=' + sol.par + ' 不在 4-7')
+    paths.push(sol.path.join(','))
+  }
+  assert.equal(new Set(paths).size, paths.length, '7-11 关最短解应各不相同')
+})
+
+test('至少一关能穿过灯塔且不算胜', () => {
+  let found = false
+  for (let i = 0; i < levels.length; i++) {
+    const sol = bfs(levels[i])
+    if (sol && passesThroughH(levels[i], sol.path)) found = true
+  }
+  assert.equal(found, true)
+})
+
 test('邮册成绩：stampsFor 对 par / par+1 / 其他 / 0', () => {
   for (let i = 0; i < levels.length; i++) {
     assert.equal(stampsFor(i, 0), 0)

@@ -229,7 +229,8 @@ export function decode(raw: string | null): { save: Save, damaged: boolean } {
         if (next === cur) return { save: def, damaged: true }
         cur = next
       }
-      if (cur.phase !== 'playing') return { save: def, damaged: true }
+      // 末步恰为 lost 是合法续局（可撤销），只有 won 不可作为续局。
+      if (cur.phase === 'won') return { save: def, damaged: true }
       active = cur
     }
 

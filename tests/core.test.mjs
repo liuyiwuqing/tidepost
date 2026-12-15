@@ -39,24 +39,21 @@ test('无位移与非法方向：返回原对象，不消耗航次', () => {
   assert.equal(move(s, 'sideways'), s)
 })
 
-test('末步优先：第 5 步（=limit）归港仍判胜；耗尽未归港判负', () => {
-  // 精确构造“再走一步即达 limit”的局面，验证先判胜再判航次耗尽。
-  const onEdge = {
-    level: 0, boat: 4, remaining: [], tide: 'high',
-    moves: ['right', 'left', 'right', 'left'], phase: 'playing', stamps: 0,
-  }
-  const s = move(onEdge, 'down')
-  assert.equal(s.phase, 'won', '末步成功优先于航次耗尽')
+test('末步优先：第 5 关右左下右右上下真实末步获胜，同前缀末步向左失败', () => {
+  let s = start(4)
+  for (const d of ['right', 'left', 'down', 'right', 'right', 'up', 'down']) s = move(s, d)
+  assert.equal(s.phase, 'won', '真实末步获胜，不靠合成局面')
+  assert.equal(s.moves.length, 7)
   assert.equal(s.stamps, 1)
 
-  let t = start(0)
-  for (const d of ['right', 'left', 'right', 'left', 'right']) t = move(t, d)
-  assert.equal(t.phase, 'lost')
-  assert.equal(t.stamps, 0)
+  let t = start(4)
+  for (const d of ['right', 'left', 'down', 'right', 'right', 'up', 'left']) t = move(t, d)
+  assert.equal(t.phase, 'lost', '同前缀末步向左失败')
+  assert.equal(t.moves.length, 7)
   assert.equal(move(t, 'down'), t, '终局冻结')
 })
 
-test('右左左下：4 步过关得 1 枚（超 par 大于 1 步）', () => {
+test('右左右下：4 步过关得 1 枚（超 par 大于 1 步）', () => {
   let s = start(0)
   for (const d of ['right', 'left', 'right', 'down']) s = move(s, d)
   assert.equal(s.phase, 'won')
@@ -180,6 +177,30 @@ test('encode/decode：正常档往返一致，active 仅存 level 与 moves', ()
   assert.deepEqual(out.save, save)
 })
 
+test('decode：末步恰为 lost 的合法续局完整恢复（成绩、设置、历史、撤销）', () => {
+  const base = { v: 1, best: levels.map(() => 0), active: null, muted: false }
+  let win = start(0)
+  win = move(move(win, 'right'), 'down') // 首关右下胜
+  let save = { ...record(base, win), muted: true } // best=2, muted=true
+  assert.equal(save.best[0], 2)
+
+  let lost = start(0)
+  for (const d of ['right', 'left', 'right', 'left', 'right']) lost = move(lost, d) // 重玩负局
+  assert.equal(lost.phase, 'lost', '末步恰为 lost')
+  save = record(save, lost)
+
+  const out = decode(encode(save))
+  assert.equal(out.damaged, false, '不得误判坏档')
+  assert.deepEqual(out.save, save, '全状态无损恢复')
+  assert.equal(out.save.best[0], 2, '成绩保留')
+  assert.equal(out.save.muted, true, '设置保留')
+  assert.deepEqual(out.save.active.moves, ['right', 'left', 'right', 'left', 'right'], '历史保留')
+  assert.equal(out.save.active.phase, 'lost')
+  const back = undo(out.save.active)
+  assert.equal(back.phase, 'playing', '撤销可用')
+  assert.deepEqual(back.moves, ['right', 'left', 'right', 'left'])
+})
+
 test('decode(null)：默认无损档', () => {
   const out = decode(null)
   assert.equal(out.damaged, false)
@@ -204,6 +225,9 @@ test('decode 坏档：全部返回默认且 damaged=true，不抛出', () => {
     '{"v":1,"best":[0,0,0,0,0,0,0,0,0,0,0,0],"muted":false,"active":{"level":5,"moves":[]}}',
     '{"v":1,"best":[0,0,0,0,0,0,0,0,0,0,0,0],"muted":false,"active":{"level":0,"moves":["nope"]}}',
     '{"v":1,"best":[0,0,0,0,0,0,0,0,0,0,0,0],"muted":false,"active":{"level":0,"moves":["right","down","left"]}}',
+    '{"v":1,"best":[0,0,0,0,0,0,0,0,0,0,0,0],"muted":false,"active":{"level":0,"moves":["right","down"]}}',
+    '{"v":1,"best":[0,0,0,0,0,0,0,0,0,0,0,0],"muted":false,"active":{"level":0,"moves":["right","left","right","left","right","left"]}}',
+    '{"v":1,"best":[0,0,0,0,0,0,0,0,0,0,0,0],"muted":false,"active":{"level":0,"moves":["left"]}}',
     '{"v":1,"best":[0,0,0,0,0,0,0,0,0,0,0,0],"muted":false,"active":{}}',
   ]
   for (const raw of bad) {
