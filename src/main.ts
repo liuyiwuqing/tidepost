@@ -9,6 +9,7 @@ import { createSea, type SeaController } from './sea.ts'
 
 const STORAGE_KEY = 'tidepost.v1'
 const ANIM_MS = 220
+const CHAPTERS = ['风帆湾', '浮灯港', '双汐群岛']
 
 type Scene = 'home' | 'album' | 'game'
 
@@ -75,7 +76,7 @@ function announce(text: string): void {
   liveEl.textContent = text
 }
 
-function isResumable(active: State | null): boolean {
+function isResumable(active: State | null): active is State {
   return active !== null && active.level <= unlocked(save) &&
     (active.phase === 'playing' || active.phase === 'lost')
 }
@@ -101,8 +102,7 @@ function restoreFocus(): void {
 }
 
 function resumeAudio(): void {
-  if (save.muted) return
-  if (!audio) { ensureAudio(); return }
+  if (save.muted || !audio) return
   if (audio.state === 'suspended') void audio.resume().catch(() => {})
 }
 
@@ -273,7 +273,10 @@ function computeHint(s: State | null): string {
   if (s.phase === 'won') return '完成归港，邮戳已加盖'
   if (s.phase === 'lost') return '航次已用尽，可撤销或重来'
   if (s.remaining.length === 0) {
-    return s.level === 0 ? '向下划，停在灯塔完成归港' : '信件已送完，停在灯塔完成归港'
+    if (s.level === 0 && s.boat === levels[0].rows[0].length - 1) {
+      return '向下划，停在灯塔完成归港'
+    }
+    return '信件已送完，停在灯塔完成归港'
   }
   if (s.level === 0 && s.moves.length === 0) return '向右划，路过信封就能投递'
   if (levels[s.level].rows.some((r) => r.includes('A') || r.includes('B'))) {
@@ -291,7 +294,7 @@ function updateHUD(): void {
   if (!s) return
   const level = levels[s.level]
   const total = level.rows.join('').split('M').length - 1
-  levelName.textContent = `第 ${s.level + 1} 关 · ${level.name}`
+  levelName.textContent = `第${s.level + 1}关 · ${CHAPTERS[Math.min(2, Math.floor(s.level / 4))]}`
   deliveredCount.textContent = `${total - s.remaining.length}/${total}`
   movesLeft.textContent = String(Math.max(0, level.limit - s.moves.length))
   tideInfo.textContent = tideText(s)
@@ -332,6 +335,7 @@ function enterLevel(index: number, resume: State | null = null): void {
   resultOpen = false
   pauseOverlay.hidden = true
   resultOverlay.hidden = true
+  gameEl.inert = false
   anim = { active: false, from: state.boat, to: state.boat, start: 0, duration: ANIM_MS }
   showScene('game')
   updateHUD()
@@ -361,7 +365,7 @@ function applyMove(dir: Dir): void {
 
   const path = pathCells(before.level, before.boat, after.boat)
   const cols = levels[before.level].rows[0].length
-  const lighthouseOnPath = path.find((i) => levels[before.level].rows[Math.floor(i / cols)]?.[i % cols] === 'H')
+  const lighthouseOnPath = path.find((i) => i !== before.boat && levels[before.level].rows[Math.floor(i / cols)]?.[i % cols] === 'H')
   if (lighthouseOnPath !== undefined && lighthouseOnPath !== after.boat) {
     hintOverride = '经过灯塔不算靠岸，必须停在上面'
   }
@@ -424,6 +428,7 @@ function openResult(): void {
 
   focusReturn = document.activeElement as HTMLElement
   resultOverlay.hidden = false
+  gameEl.inert = true
   btnResultPrimary.focus()
   announce(won ? '投递完成' : '本次未完成')
 }
@@ -431,6 +436,7 @@ function openResult(): void {
 function closeResult(): void {
   resultOpen = false
   resultOverlay.hidden = true
+  gameEl.inert = false
   restoreFocus()
 }
 
@@ -443,6 +449,7 @@ function setPaused(value: boolean, message?: string): void {
   }
   paused = value
   pauseOverlay.hidden = !value
+  gameEl.inert = value
   if (value) {
     focusReturn = document.activeElement as HTMLElement
     btnResume.focus()
@@ -482,6 +489,7 @@ function goHome(): void {
   if (resultOpen) closeResult()
   paused = false
   pauseOverlay.hidden = true
+  gameEl.inert = false
   focusReturn = null
   showScene('home')
   btnStart.focus()
@@ -489,13 +497,9 @@ function goHome(): void {
 
 function renderAlbum(): void {
   const max = unlocked(save)
-  const chapters = [
-    { name: '风帆湾', from: 0 },
-    { name: '浮灯港', from: 4 },
-    { name: '双汐群岛', from: 8 },
-  ]
   albumPages.replaceChildren()
-  for (const ch of chapters) {
+  for (let chapterIndex = 0; chapterIndex < CHAPTERS.length; chapterIndex += 1) {
+    const ch = { name: CHAPTERS[chapterIndex], from: chapterIndex * 4 }
     const section = document.createElement('section')
     section.className = 'chapter'
     const heading = document.createElement('h2')
@@ -523,7 +527,7 @@ function renderAlbum(): void {
       const meta = document.createElement('div')
       meta.className = 'ticket-meta'
       meta.textContent = open
-        ? (best > 0 ? `最好 ${best} 航次 · 可重玩` : `最短 ${levels[i].par} · 未通关`)
+        ? (best > 0 ? `最好 ${best} 航次 · 点击重玩` : `最短 ${levels[i].par} · 点击出航`)
         : '通关前一关解锁'
 
       ticket.append(top, meta)
@@ -538,6 +542,7 @@ function renderAlbum(): void {
 function trapFocus(event: KeyboardEvent, container: HTMLElement): void {
   if (event.key !== 'Tab') return
   const items = Array.from(container.querySelectorAll<HTMLElement>('button:not([disabled])'))
+    .filter((b) => !b.hidden && b.offsetParent !== null)
   if (items.length === 0) return
   const first = items[0]
   const last = items[items.length - 1]
@@ -570,7 +575,7 @@ function bindListeners(): void {
     save = { ...save, muted: !save.muted }
     persist()
     syncSoundButtons()
-    if (save.muted) { if (audio) void audio.suspend() } else resumeAudio()
+    if (save.muted) { if (audio) void audio.suspend() } else { ensureAudio(); resumeAudio() }
     announce(save.muted ? '已静音' : '已开启声音')
   })
 
@@ -578,7 +583,7 @@ function bindListeners(): void {
     save = { ...save, muted: !save.muted }
     persist()
     syncSoundButtons()
-    if (save.muted) { if (audio) void audio.suspend() } else resumeAudio()
+    if (save.muted) { if (audio) void audio.suspend() } else { ensureAudio(); resumeAudio() }
     announce(save.muted ? '已静音' : '已开启声音')
   })
 

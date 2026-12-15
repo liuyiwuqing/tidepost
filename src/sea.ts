@@ -141,17 +141,33 @@ export function createSea(canvas: HTMLCanvasElement): SeaController {
   function drawWater(box: Box): void {
     ctx.fillStyle = DEEP
     ctx.fillRect(box.x, box.y, box.w, box.h)
+
+    // 浅滩层次：淡薄荷色带与斜向浅斑，均保持低对比以免盖住航图线。
     ctx.fillStyle = 'rgba(131,220,208,0.55)'
     ctx.fillRect(box.x, box.y, box.w, box.cell * 0.7)
     ctx.fillRect(box.x, box.y + box.h - box.cell * 0.7, box.w, box.cell * 0.7)
-    ctx.strokeStyle = 'rgba(244,255,251,0.25)'
+    ctx.fillStyle = 'rgba(131,220,208,0.12)'
+    for (let r = 1; r < box.rows - 1; r += 2) {
+      const y = box.y + r * box.cell
+      ctx.beginPath()
+      ctx.ellipse(box.x + box.w * 0.3, y, box.cell * 0.9, box.cell * 0.22, -0.3, 0, Math.PI * 2)
+      ctx.ellipse(box.x + box.w * 0.78, y + box.cell * 0.4, box.cell * 0.7, box.cell * 0.18, 0.2, 0, Math.PI * 2)
+      ctx.fill()
+    }
+
+    // 细波纹：短弧线分布在水面各处，避免与格线重合形成大块空白。
+    ctx.strokeStyle = 'rgba(244,255,251,0.22)'
     ctx.lineWidth = 1
     ctx.beginPath()
-    for (let r = 1; r < box.rows; r += 1) {
-      const y = box.y + r * box.cell
-      for (let x = box.x + 6; x < box.x + box.w - 6; x += 18) {
-        ctx.moveTo(x, y)
-        ctx.lineTo(x + 8, y)
+    for (let r = 0; r < box.rows; r += 1) {
+      for (let c = 0; c < box.cols; c += 1) {
+        const cx = box.x + (c + 0.28) * box.cell
+        const cy = box.y + (r + 0.42 + (c % 2) * 0.18) * box.cell
+        const w = Math.min(box.cell * 0.32, 14)
+        ctx.moveTo(cx, cy)
+        ctx.quadraticCurveTo(cx + w / 2, cy - 2, cx + w, cy)
+        ctx.moveTo(cx + w + 3, cy)
+        ctx.quadraticCurveTo(cx + w + 3 + w / 2, cy - 2, cx + w * 2 + 3, cy)
       }
     }
     ctx.stroke()
@@ -180,25 +196,57 @@ export function createSea(canvas: HTMLCanvasElement): SeaController {
   }
 
   function drawLighthouse(x: number, y: number, s: number): void {
+    // 礁岛与投影
     ctx.fillStyle = 'rgba(18,56,74,0.25)'
-    ctx.fillRect(x - s * 0.3, y + s * 0.22, s * 0.6, s * 0.08)
+    ctx.beginPath()
+    ctx.ellipse(x, y + s * 0.27, s * 0.42, s * 0.1, 0, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.fillStyle = '#6F8B7A'
+    ctx.beginPath()
+    ctx.moveTo(x - s * 0.4, y + s * 0.26)
+    ctx.lineTo(x - s * 0.26, y + s * 0.12)
+    ctx.lineTo(x + s * 0.22, y + s * 0.13)
+    ctx.lineTo(x + s * 0.42, y + s * 0.26)
+    ctx.closePath()
+    ctx.fill()
+
+    // 灯室光束
+    ctx.fillStyle = 'rgba(255,209,105,0.18)'
+    ctx.beginPath()
+    ctx.moveTo(x, y - s * 0.2)
+    ctx.lineTo(x + s * 0.72, y - s * 0.44)
+    ctx.lineTo(x + s * 0.72, y + s * 0.04)
+    ctx.closePath()
+    ctx.fill()
+
+    // 塔身与红白条纹
     ctx.fillStyle = PAPER
     ctx.beginPath()
-    ctx.moveTo(x - s * 0.14, y + s * 0.26)
+    ctx.moveTo(x - s * 0.14, y + s * 0.22)
     ctx.lineTo(x - s * 0.09, y - s * 0.12)
     ctx.lineTo(x + s * 0.09, y - s * 0.12)
-    ctx.lineTo(x + s * 0.14, y + s * 0.26)
+    ctx.lineTo(x + s * 0.14, y + s * 0.22)
     ctx.closePath()
     ctx.fill()
     ctx.fillStyle = RED
     ctx.fillRect(x - s * 0.115, y - s * 0.02, s * 0.23, s * 0.07)
     ctx.fillRect(x - s * 0.1, y + s * 0.13, s * 0.2, s * 0.06)
+
+    // 红顶灯室
     ctx.fillStyle = YELLOW
     ctx.beginPath()
-    ctx.arc(x, y - s * 0.18, s * 0.11, 0, Math.PI * 2)
+    ctx.arc(x, y - s * 0.2, s * 0.1, 0, Math.PI * 2)
     ctx.fill()
     ctx.strokeStyle = INK
     ctx.lineWidth = 1
+    ctx.stroke()
+    ctx.fillStyle = RED
+    ctx.beginPath()
+    ctx.moveTo(x - s * 0.13, y - s * 0.19)
+    ctx.lineTo(x, y - s * 0.34)
+    ctx.lineTo(x + s * 0.13, y - s * 0.19)
+    ctx.closePath()
+    ctx.fill()
     ctx.stroke()
   }
 
@@ -265,6 +313,12 @@ export function createSea(canvas: HTMLCanvasElement): SeaController {
     ctx.stroke()
     ctx.fillStyle = RED
     ctx.fillRect(x - s * 0.05, y + s * 0.05, s * 0.1, s * 0.06)
+    ctx.strokeStyle = 'rgba(244,255,251,0.9)'
+    ctx.lineWidth = 1.5
+    ctx.beginPath()
+    ctx.moveTo(x - s * 0.18, y - s * 0.1)
+    ctx.lineTo(x - s * 0.08, y - s * 0.1)
+    ctx.stroke()
   }
 
   function drawStamp(x: number, y: number, s: number): void {
@@ -309,6 +363,16 @@ export function createSea(canvas: HTMLCanvasElement): SeaController {
     ctx.ellipse(s * 0.04, s * 0.2, s * 0.34, s * 0.1, 0, 0, Math.PI * 2)
     ctx.fill()
 
+    // 白色尾迹
+    ctx.strokeStyle = 'rgba(244,255,251,0.85)'
+    ctx.lineWidth = 2
+    ctx.beginPath()
+    ctx.moveTo(-s * 0.32, s * 0.12)
+    ctx.quadraticCurveTo(-s * 0.5, s * 0.16, -s * 0.42, s * 0.22)
+    ctx.moveTo(s * 0.3, s * 0.12)
+    ctx.quadraticCurveTo(s * 0.42, s * 0.16, s * 0.34, s * 0.22)
+    ctx.stroke()
+
     ctx.fillStyle = PAPER
     ctx.strokeStyle = INK
     ctx.lineWidth = 1.5
@@ -321,6 +385,18 @@ export function createSea(canvas: HTMLCanvasElement): SeaController {
     ctx.fill()
     ctx.stroke()
 
+    // 甲板舷栏
+    ctx.strokeStyle = INK
+    ctx.lineWidth = 0.8
+    ctx.beginPath()
+    ctx.moveTo(-s * 0.29, s * 0.09)
+    ctx.lineTo(s * 0.27, s * 0.09)
+    for (const px of [-s * 0.22, -s * 0.1, s * 0.02, s * 0.14, s * 0.24]) {
+      ctx.moveTo(px, s * 0.09)
+      ctx.lineTo(px, s * 0.16)
+    }
+    ctx.stroke()
+
     ctx.fillStyle = RED
     ctx.beginPath()
     ctx.moveTo(-s * 0.2, s * 0.02)
@@ -330,7 +406,23 @@ export function createSea(canvas: HTMLCanvasElement): SeaController {
     ctx.closePath()
     ctx.fill()
     ctx.strokeStyle = INK
+    ctx.lineWidth = 1.5
     ctx.stroke()
+
+    // 桅杆小旗
+    ctx.strokeStyle = INK
+    ctx.lineWidth = 1.4
+    ctx.beginPath()
+    ctx.moveTo(s * 0.02, -s * 0.22)
+    ctx.lineTo(s * 0.02, -s * 0.38)
+    ctx.stroke()
+    ctx.fillStyle = RED
+    ctx.beginPath()
+    ctx.moveTo(s * 0.02, -s * 0.36)
+    ctx.lineTo(s * 0.2, -s * 0.31)
+    ctx.lineTo(s * 0.02, -s * 0.27)
+    ctx.closePath()
+    ctx.fill()
 
     ctx.fillStyle = SHALLOW
     for (const px of [-s * 0.08, s * 0.05]) {
@@ -338,15 +430,17 @@ export function createSea(canvas: HTMLCanvasElement): SeaController {
       ctx.arc(px, -s * 0.06, s * 0.045, 0, Math.PI * 2)
       ctx.fill()
     }
-    ctx.fillStyle = YELLOW
-    ctx.fillRect(-s * 0.04, s * 0.08, s * 0.1, s * 0.07)
-    ctx.strokeStyle = FOAM
-    ctx.lineWidth = 2
+
+    // 船身邮封
+    ctx.fillStyle = PAPER
+    ctx.fillRect(-s * 0.07, s * 0.11, s * 0.14, s * 0.07)
+    ctx.strokeStyle = INK
+    ctx.lineWidth = 0.8
+    ctx.strokeRect(-s * 0.07, s * 0.11, s * 0.14, s * 0.07)
     ctx.beginPath()
-    ctx.moveTo(-s * 0.38, s * 0.16)
-    ctx.quadraticCurveTo(-s * 0.5, s * 0.2, -s * 0.42, s * 0.26)
-    ctx.moveTo(s * 0.3, s * 0.16)
-    ctx.quadraticCurveTo(s * 0.42, s * 0.2, s * 0.34, s * 0.26)
+    ctx.moveTo(-s * 0.07, s * 0.11)
+    ctx.lineTo(0, s * 0.16)
+    ctx.lineTo(s * 0.07, s * 0.11)
     ctx.stroke()
     ctx.restore()
   }

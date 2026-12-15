@@ -68,6 +68,7 @@ button { font: inherit; }
   background: var(--paper);
   color: var(--ink);
   font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
 }
 .btn:hover { background: var(--foam); }
@@ -141,7 +142,7 @@ button { font: inherit; }
 
 /* 顶栏 */
 .bar { display: flex; align-items: center; gap: 12px; min-height: 48px; }
-.bar-title { font-size: 20px; margin: 0; flex: 1; }
+.bar-title { font-size: 20px; margin: 0; flex: 1; white-space: nowrap; }
 .bar-spacer { width: 44px; }
 .bar-stats { display: flex; gap: 14px; }
 .stat { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.1; }
@@ -186,6 +187,9 @@ button { font: inherit; }
   gap: 4px;
 }
 .ticket.locked { opacity: 0.6; background: transparent; }
+button.ticket { cursor: pointer; border-color: var(--red); }
+button.ticket:hover { background: var(--foam); border-width: 2.5px; }
+button.ticket:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
 .ticket-top { display: flex; justify-content: space-between; font-weight: 700; }
 .ticket-num { font-variant-numeric: tabular-nums; }
 .ticket-meta { font-size: 14px; }
@@ -222,21 +226,29 @@ button { font: inherit; }
   border: 3px double var(--red);
   border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
-  color: var(--red); font-size: 36px;
+  color: var(--red); font-size: 18px; line-height: 1; white-space: nowrap;
   transform: rotate(-8deg);
 }
-.result-detail { margin: 0; font-size: 15px; line-height: 1.6; }
+.result-detail { margin: 0; font-size: 15px; line-height: 1.6; white-space: pre-line; }
+
+/* 窄屏顶栏：关号与短名不换行，统计与按钮保持可读 */
+@media (max-width: 420px) {
+  .bar { gap: 8px; }
+  .bar .btn { padding: 0 10px; }
+  .bar-title { font-size: 15px; }
+  .bar-stats { gap: 8px; }
+}
 
 /* 窄屏与矮屏：压缩纵向占用，保留关名、统计、提示与热区 */
 @media (max-width: 360px), (orientation: portrait) and (max-height: 640px) {
   .scene { padding: 10px 12px; gap: 8px; }
   .sea-wrap { width: min(100%, 46vh); aspect-ratio: 1; margin: 0 auto; flex: 0 0 auto; max-height: none; }
   .bar { gap: 6px; }
-  .bar-title { font-size: 16px; }
+  .bar-title { font-size: 15px; }
   .bar-stats { gap: 8px; }
   .btn { padding: 0 12px; }
   .tide-info, .hint { font-size: 14px; }
-  .result-stamp { width: 56px; height: 56px; font-size: 28px; }
+  .result-stamp { width: 56px; height: 56px; font-size: 14px; }
   .sheet { padding: 14px; }
 }
 
