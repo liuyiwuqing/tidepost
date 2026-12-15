@@ -51,6 +51,16 @@ test('斜滑：未达位移阈值时即便满足比例也不触发', () => {
   assert.equal(drag(0, 0, 17, 0), null)
 })
 
+test('斜滑边界：18×15 正好达到 1.2 倍可通过，18×16 未达取消', () => {
+  assert.equal(drag(0, 0, 18, 15), 'right')
+  assert.equal(drag(0, 0, -18, 15), 'left')
+  assert.equal(drag(0, 0, 18, -15), 'right')
+  assert.equal(drag(0, 0, 15, 18), 'down')
+  assert.equal(drag(0, 0, 18, 16), null)
+  assert.equal(drag(0, 0, -18, 16), null)
+  assert.equal(drag(0, 0, 16, 18), null)
+})
+
 test('方向键与 WASD 映射四向，未知键返回 null', () => {
   assert.equal(directionFromKey('ArrowRight'), 'right')
   assert.equal(directionFromKey('ArrowLeft'), 'left')

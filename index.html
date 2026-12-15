@@ -10,44 +10,52 @@
 <body>
   <div id="app">
     <p id="live" class="sr-only" aria-live="polite"></p>
+    <p id="restore-note" class="note" hidden></p>
 
     <section id="scene-home" class="scene" aria-label="首页">
-      <div class="poster">
-        <svg class="poster-art" viewBox="0 0 520 220" role="img" aria-label="红顶邮船驶向暖光灯塔的原创海图">
-          <rect x="0" y="0" width="520" height="220" fill="#FFF6DF"/>
-          <rect x="10" y="10" width="500" height="200" rx="4" fill="none" stroke="#12384A" stroke-width="1.5"/>
-          <rect x="14" y="14" width="492" height="192" fill="none" stroke="#12384A" stroke-opacity="0.18"/>
-          <path d="M14 150 Q80 138 150 150 T290 150 T430 150 T506 150 L506 206 L14 206 Z" fill="#227B91"/>
-          <path d="M14 162 Q90 152 160 162 T300 162 T440 162 T506 162 L506 178 Q430 168 360 178 T220 178 T80 178 T14 178 Z" fill="#83DCD0" fill-opacity="0.55"/>
-          <path d="M14 190 Q120 182 240 190 T506 190" fill="none" stroke="#F4FFFB" stroke-opacity="0.4" stroke-width="2"/>
-          <path d="M380 150 L388 92 L400 92 L410 150 Z" fill="#FFF6DF" stroke="#12384A" stroke-width="1.5"/>
-          <path d="M386 118 L404 118 M388 134 L402 134" stroke="#AF382B" stroke-width="7"/>
-          <circle cx="394" cy="82" r="12" fill="#FFD169" stroke="#12384A" stroke-width="1.5"/>
-          <path d="M394 82 L470 58 M394 82 L470 106" stroke="#FFD169" stroke-opacity="0.5" stroke-width="2"/>
-          <path d="M370 150 L430 150 L420 158 L380 158 Z" fill="#6F8B7A"/>
-          <path d="M120 156 L280 156 L250 168 L150 168 Z" fill="#F4FFFB" fill-opacity="0.75"/>
-          <g transform="translate(196 132)">
-            <path d="M-54 4 L52 4 L34 24 L-34 24 Z" fill="#FFF6DF" stroke="#12384A" stroke-width="1.5"/>
-            <path d="M-34 4 L-18 -28 L20 -28 L40 4 Z" fill="#AF382B" stroke="#12384A" stroke-width="1.5"/>
-            <circle cx="-14" cy="-8" r="4" fill="#83DCD0" stroke="#12384A"/>
-            <circle cx="6" cy="-8" r="4" fill="#83DCD0" stroke="#12384A"/>
-            <rect x="-6" cy="10" width="14" height="8" fill="#FFD169"/>
-          </g>
-          <path d="M60 60 q8 -8 16 0 q8 -8 16 0" fill="none" stroke="#12384A" stroke-width="2"/>
-          <path d="M92 42 q6 -6 12 0 q6 -6 12 0" fill="none" stroke="#12384A" stroke-width="1.5"/>
-          <path d="M455 46 q18 6 36 0 q-18 6 -36 16 q18 -10 36 -16" fill="#6F8B7A" fill-opacity="0.5"/>
-        </svg>
-        <div class="poster-stamp" aria-hidden="true">
-          <span class="stamp-cn">潮汐邮局</span>
-          <span class="stamp-en">TIDE POST</span>
+      <div class="home-poster">
+        <h1 class="poster-title">潮汐邮局</h1>
+        <p class="poster-subtitle">TIDE POST · 原创海岛投递</p>
+        <div class="poster">
+          <svg class="poster-art" viewBox="0 0 520 260" role="img" aria-label="红顶邮船驶向暖光灯塔的原创复古海图">
+            <rect x="0" y="0" width="520" height="260" fill="#FFF6DF"/>
+            <rect x="10" y="10" width="500" height="240" rx="4" fill="none" stroke="#12384A" stroke-width="1.5"/>
+            <rect x="15" y="15" width="490" height="230" fill="none" stroke="#12384A" stroke-opacity="0.18"/>
+            <path d="M20 152 Q70 128 118 152 Z" fill="#6F8B7A" fill-opacity="0.35"/>
+            <path d="M430 150 Q470 126 505 150 Z" fill="#6F8B7A" fill-opacity="0.28"/>
+            <path d="M15 150 H505 V245 H15 Z" fill="#227B91"/>
+            <path d="M15 158 Q90 148 165 158 T315 158 T465 158 T505 158 V176 Q430 168 355 176 T205 176 T55 176 T15 176 Z" fill="#83DCD0" fill-opacity="0.5"/>
+            <path d="M370 150 L440 150 L428 160 L382 160 Z" fill="#6F8B7A"/>
+            <path d="M392 150 L398 88 L414 88 L422 150 Z" fill="#FFF6DF" stroke="#12384A" stroke-width="1.5"/>
+            <path d="M396 112 L418 112 M397 130 L416 130" stroke="#AF382B" stroke-width="7"/>
+            <circle cx="406" cy="78" r="11" fill="#FFD169" stroke="#12384A" stroke-width="1.5"/>
+            <path d="M406 78 L478 54 M406 78 L478 102" stroke="#FFD169" stroke-opacity="0.5" stroke-width="2"/>
+            <path d="M96 156 L286 156 L256 170 L128 170 Z" fill="#F4FFFB" fill-opacity="0.7"/>
+            <g transform="translate(190 140)">
+              <path d="M-56 4 L54 4 L34 26 L-36 26 Z" fill="#FFF6DF" stroke="#12384A" stroke-width="1.5"/>
+              <path d="M-36 4 L-20 -30 L22 -30 L42 4 Z" fill="#AF382B" stroke="#12384A" stroke-width="1.5"/>
+              <circle cx="-16" cy="-10" r="4.5" fill="#83DCD0" stroke="#12384A"/>
+              <circle cx="8" cy="-10" r="4.5" fill="#83DCD0" stroke="#12384A"/>
+              <rect x="-6" cy="12" width="16" height="9" fill="#FFD169"/>
+            </g>
+            <path d="M126 62 q9 -9 18 0 q9 -9 18 0" fill="none" stroke="#12384A" stroke-width="2"/>
+            <path d="M158 44 q7 -7 14 0 q7 -7 14 0" fill="none" stroke="#12384A" stroke-width="1.5"/>
+            <path d="M15 212 q40 -10 80 0 t80 0 t80 0 t80 0 t80 0 t90 0" fill="none" stroke="#F4FFFB" stroke-opacity="0.55" stroke-width="2"/>
+            <path d="M15 232 q50 -12 100 0 t100 0 t100 0 t100 0 t90 0" fill="none" stroke="#F4FFFB" stroke-opacity="0.4" stroke-width="2"/>
+          </svg>
+          <div class="poster-stamp" aria-hidden="true">
+            <span class="stamp-cn">邮戳</span>
+            <span class="stamp-en">TIDE POST</span>
+          </div>
         </div>
       </div>
       <div class="home-actions">
         <button id="btn-start" class="btn btn-primary" type="button">开始投递</button>
-        <button id="btn-album" class="btn" type="button">邮册</button>
-        <button id="btn-sound" class="btn btn-quiet" type="button" aria-pressed="false">声音：开</button>
+        <div class="home-secondary">
+          <button id="btn-album" class="btn btn-quiet" type="button">邮册</button>
+          <button id="btn-sound" class="btn btn-quiet" type="button" aria-pressed="false">声音：开</button>
+        </div>
       </div>
-      <p id="restore-note" class="note" hidden></p>
     </section>
 
     <section id="scene-album" class="scene" aria-label="邮册" hidden>

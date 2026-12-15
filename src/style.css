@@ -10,6 +10,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 
 html, body {
   margin: 0;
@@ -84,34 +85,59 @@ button { font: inherit; }
 
 .btn-quiet { border-color: var(--line); font-weight: 500; }
 
-/* 首页海报 */
+/* 首页：居中复古邮政海报 */
+#scene-home { justify-content: center; }
+.home-poster { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.poster-title {
+  margin: 0;
+  text-align: center;
+  font-size: clamp(36px, 9vw, 52px);
+  line-height: 1.1;
+  letter-spacing: 4px;
+  font-weight: 800;
+}
+.poster-subtitle {
+  margin: 0;
+  text-align: center;
+  font-size: 13px;
+  letter-spacing: 3px;
+  opacity: 0.8;
+}
 .poster {
   position: relative;
   border: 1.5px solid var(--ink);
   background: var(--paper);
-  padding: 8px;
+  padding: 6px;
 }
 .poster-art { display: block; width: 100%; height: auto; }
 .poster-stamp {
   position: absolute;
-  top: 18px; right: 18px;
-  width: 88px; height: 88px;
+  top: 14px; left: 14px;
+  width: 70px; height: 70px;
   border: 3px double var(--red);
   border-radius: 50%;
-  transform: rotate(-9deg);
+  transform: rotate(-8deg);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   color: var(--red);
-  background: rgba(255, 246, 223, 0.82);
+  background: rgba(255, 246, 223, 0.88);
+  pointer-events: none;
 }
-.stamp-cn { font-size: 17px; font-weight: 800; letter-spacing: 1px; }
-.stamp-en { font-size: 10px; letter-spacing: 2px; margin-top: 3px; }
-
-.home-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-.home-actions .btn-primary { flex: 1 1 160px; }
-.note { font-size: 14px; color: var(--red); margin: 0; }
+.stamp-cn { font-size: 15px; font-weight: 800; letter-spacing: 1px; }
+.stamp-en { font-size: 9px; letter-spacing: 1px; margin-top: 2px; }
+.home-actions { display: flex; flex-direction: column; gap: 10px; }
+.home-actions .btn-primary { width: 100%; }
+.home-secondary { display: flex; gap: 10px; }
+.home-secondary .btn { flex: 1; min-width: 0; }
+.note {
+  font-size: 14px;
+  color: var(--red);
+  margin: 0;
+  text-align: center;
+  padding: 0 12px;
+}
 
 /* 顶栏 */
 .bar { display: flex; align-items: center; gap: 12px; min-height: 48px; }
@@ -146,6 +172,7 @@ button { font: inherit; }
 #btn-right { grid-column: 3; grid-row: 2; }
 
 /* 邮册 */
+#scene-album { overflow-y: auto; min-height: 0; }
 .album-pages { display: flex; flex-direction: column; gap: 18px; }
 .chapter h2 { font-size: 18px; margin: 0 0 8px; }
 .tickets { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
@@ -172,18 +199,20 @@ button { font: inherit; }
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 20px;
+  padding: 16px;
+  overflow-y: auto;
 }
-.overlay[hidden] { display: none; }
 .sheet {
   width: 100%;
   max-width: 340px;
+  max-height: calc(100% - 8px);
+  overflow-y: auto;
   background: var(--paper);
   border: 2px solid var(--ink);
-  padding: 22px;
+  padding: 18px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
   text-align: center;
 }
 .sheet h2 { margin: 0 0 4px; font-size: 24px; }
@@ -198,21 +227,65 @@ button { font: inherit; }
 }
 .result-detail { margin: 0; font-size: 15px; line-height: 1.6; }
 
-/* 短横屏：棋盘居左、操作居右 */
-@media (orientation: landscape) and (max-height: 500px) {
-  .scene { padding: 10px 14px; }
+/* 窄屏与矮屏：压缩纵向占用，保留关名、统计、提示与热区 */
+@media (max-width: 360px), (orientation: portrait) and (max-height: 640px) {
+  .scene { padding: 10px 12px; gap: 8px; }
+  .sea-wrap { width: min(100%, 46vh); aspect-ratio: 1; margin: 0 auto; flex: 0 0 auto; max-height: none; }
+  .bar { gap: 6px; }
+  .bar-title { font-size: 16px; }
+  .bar-stats { gap: 8px; }
+  .btn { padding: 0 12px; }
+  .tide-info, .hint { font-size: 14px; }
+  .result-stamp { width: 56px; height: 56px; font-size: 28px; }
+  .sheet { padding: 14px; }
+}
+
+/* 短横屏：明确分栏，海图左、操作右 */
+@media (orientation: landscape) and (max-height: 520px) {
+  #app { max-width: none; }
+  .scene { padding: 8px 14px; }
+  #scene-home { justify-content: flex-start; }
+  .poster-title { font-size: 36px; }
+  .poster-subtitle { font-size: 11px; }
+  .poster-art { max-height: 26vh; }
+  .home-actions { flex-direction: row; align-items: stretch; }
+  .home-actions .btn-primary { flex: 1 1 auto; width: auto; }
+  .home-secondary { flex: 1 1 auto; }
+
   #scene-game {
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-content: flex-start;
-    gap: 8px 16px;
+    display: grid;
+    height: 100vh;
+    height: 100dvh;
+    grid-template-columns: minmax(0, 1.1fr) minmax(190px, 0.9fr);
+    grid-template-rows: auto auto auto minmax(0, 1fr);
+    grid-template-areas:
+      "bar bar"
+      "sea tide"
+      "sea hint"
+      "sea controls";
+    gap: 6px 14px;
   }
-  #scene-game .bar { flex: 1 1 100%; }
-  .sea-wrap { flex: 0 0 auto; width: min(56vh, 50vw); max-height: 92vh; aspect-ratio: 1; }
-  .controls { flex: 1; flex-direction: column; align-items: stretch; justify-content: center; margin: 0; }
-  .dpad { margin: 0 auto; }
-  .tide-info, .hint { flex: 1 1 100%; }
-  .poster-art { max-height: 40vh; }
+  #scene-game .bar { grid-area: bar; }
+  #scene-game .sea-wrap {
+    grid-area: sea;
+    width: 100%;
+    height: 100%;
+    max-height: none;
+    aspect-ratio: auto;
+    margin: 0;
+  }
+  #scene-game .tide-info { grid-area: tide; }
+  #scene-game .hint { grid-area: hint; }
+  #scene-game .controls {
+    grid-area: controls;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    gap: 8px;
+    margin: 0;
+    min-height: 0;
+  }
+  #scene-game .dpad { margin: 0 auto; }
 }
 
 @media (prefers-reduced-motion: reduce) {

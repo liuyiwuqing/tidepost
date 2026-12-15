@@ -79,8 +79,9 @@ export function createSea(canvas: HTMLCanvasElement): SeaController {
 
     const box = metrics(model)
     const s = box.cell
-    drawChart(box)
+    drawPaper(box)
     drawWater(box)
+    drawGrid(box)
 
     for (let i = 0; i < model.rows.length * box.cols; i += 1) {
       const ch = model.rows[Math.floor(i / box.cols)]?.[i % box.cols] ?? '.'
@@ -111,13 +112,17 @@ export function createSea(canvas: HTMLCanvasElement): SeaController {
     drawBoat(box, model)
   }
 
-  function drawChart(box: Box): void {
+  function drawPaper(box: Box): void {
     ctx.fillStyle = PAPER
     ctx.fillRect(box.x - 6, box.y - 6, box.w + 12, box.h + 12)
     ctx.strokeStyle = 'rgba(18,56,74,0.5)'
     ctx.lineWidth = 1.5
     ctx.strokeRect(box.x - 6, box.y - 6, box.w + 12, box.h + 12)
-    ctx.strokeStyle = 'rgba(18,56,74,0.10)'
+  }
+
+  // 淡色等距航图线绘制在水面之上，便于辨认格子与停船位置。
+  function drawGrid(box: Box): void {
+    ctx.strokeStyle = 'rgba(244,255,251,0.22)'
     ctx.lineWidth = 1
     ctx.beginPath()
     for (let c = 0; c <= box.cols; c += 1) {

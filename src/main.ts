@@ -75,6 +75,37 @@ function announce(text: string): void {
   liveEl.textContent = text
 }
 
+function isResumable(active: State | null): boolean {
+  return active !== null && active.level <= unlocked(save) &&
+    (active.phase === 'playing' || active.phase === 'lost')
+}
+
+function routeAtRisk(): boolean {
+  const routes: (State | null)[] = scene === 'game' ? [state, save.active] : [save.active]
+  return routes.some((s) => s !== null && s.phase === 'playing' && s.moves.length > 0)
+}
+
+function confirmDiscard(): boolean {
+  return !routeAtRisk() || window.confirm('换关或重来会放弃当前路线，确定继续？')
+}
+
+function restoreFocus(): void {
+  const target = focusReturn
+  focusReturn = null
+  if (target && !target.hidden && target.offsetParent !== null) {
+    target.focus()
+    if (document.activeElement === target) return
+  }
+  const fallback = [btnStart, btnAlbum, btnPause, btnAlbumBack].find((b) => !b.hidden && b.offsetParent !== null)
+  fallback?.focus()
+}
+
+function resumeAudio(): void {
+  if (save.muted) return
+  if (!audio) { ensureAudio(); return }
+  if (audio.state === 'suspended') void audio.resume().catch(() => {})
+}
+
 function loadSave(): void {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY)
@@ -96,6 +127,7 @@ function persist(): void {
   } catch {
     storageDenied = true
     syncHome()
+    announce('本次进度仅在此页保留')
   }
 }
 
@@ -103,7 +135,7 @@ function ensureAudio(): void {
   if (audio || save.muted) return
   try {
     audio = new window.AudioContext()
-    void audio.resume()
+    void audio.resume().catch(() => {})
   } catch {
     audio = null
   }
@@ -206,9 +238,7 @@ function showScene(next: Scene): void {
 }
 
 function syncHome(): void {
-  const active = save.active
-  const resumable = active !== null && active.phase === 'playing' && active.level <= unlocked(save)
-  btnStart.textContent = resumable ? '继续投递' : '开始投递'
+  btnStart.textContent = isResumable(save.active) ? '继续投递' : '开始投递'
   if (damaged) {
     restoreNote.hidden = false
     restoreNote.textContent = '存档损坏，已恢复为初始进度。'
@@ -242,7 +272,9 @@ function computeHint(s: State | null): string {
   if (!s) return ''
   if (s.phase === 'won') return '完成归港，邮戳已加盖'
   if (s.phase === 'lost') return '航次已用尽，可撤销或重来'
-  if (s.remaining.length === 0) return '信件已送完，停在灯塔完成归港'
+  if (s.remaining.length === 0) {
+    return s.level === 0 ? '向下划，停在灯塔完成归港' : '信件已送完，停在灯塔完成归港'
+  }
   if (s.level === 0 && s.moves.length === 0) return '向右划，路过信封就能投递'
   if (levels[s.level].rows.some((r) => r.includes('A') || r.includes('B'))) {
     return s.tide === 'high' ? '当前涨门开放，退门关闭' : '当前退门开放，涨门关闭'
@@ -252,7 +284,6 @@ function computeHint(s: State | null): string {
 
 function updateHint(): void {
   hintEl.textContent = hintOverride ?? computeHint(state)
-  hintOverride = null
 }
 
 function updateHUD(): void {
@@ -305,10 +336,12 @@ function enterLevel(index: number, resume: State | null = null): void {
   showScene('game')
   updateHUD()
   renderSea()
+  if (resume?.phase === 'lost') openResult()
 }
 
 function applyMove(dir: Dir): void {
   if (!canInput() || !state) return
+  hintOverride = null
   const before = state
   const after = move(before, dir)
   if (after === before) {
@@ -331,8 +364,6 @@ function applyMove(dir: Dir): void {
   const lighthouseOnPath = path.find((i) => levels[before.level].rows[Math.floor(i / cols)]?.[i % cols] === 'H')
   if (lighthouseOnPath !== undefined && lighthouseOnPath !== after.boat) {
     hintOverride = '经过灯塔不算靠岸，必须停在上面'
-  } else if (delivered) {
-    hintOverride = '信件已送达，继续航行'
   }
 
   if (reducedMotion()) {
@@ -373,7 +404,7 @@ function openResult(): void {
   resultTitle.textContent = won ? (last ? '航线全部完成' : '投递完成') : '本次未完成'
   if (won && last) {
     const total = save.best.reduce((sum, b, i) => sum + (b > 0 ? stampsFor(i, b) : 0), 0)
-    resultDetail.textContent = `本关 ${s.moves.length} 航次 · 最短 ${level.par} · 获得 ${got} 枚\n全部完成，累计 ${total}/36 枚邮戳`
+    resultDetail.textContent = `本关 ${s.moves.length} 航次 · 最短 ${level.par} · 获得 ${got} 枚\n历史最好 ${best || '—'} 航次 · 累计 ${total}/36 枚邮戳`
     resultPrimaryAction = 'album'
     btnResultPrimary.textContent = '回邮册'
   } else if (won) {
@@ -389,6 +420,7 @@ function openResult(): void {
     btnResultPrimary.disabled = s.moves.length === 0
   }
   btnResultSecondary.textContent = won ? '重玩本关' : '重来'
+  btnResultAlbum.hidden = resultPrimaryAction === 'album'
 
   focusReturn = document.activeElement as HTMLElement
   resultOverlay.hidden = false
@@ -399,8 +431,7 @@ function openResult(): void {
 function closeResult(): void {
   resultOpen = false
   resultOverlay.hidden = true
-  focusReturn?.focus()
-  focusReturn = null
+  restoreFocus()
 }
 
 function setPaused(value: boolean, message?: string): void {
@@ -417,14 +448,13 @@ function setPaused(value: boolean, message?: string): void {
     btnResume.focus()
     announce(message ?? '已暂停')
   } else {
-    focusReturn?.focus()
-    focusReturn = null
+    restoreFocus()
     announce('已继续')
   }
 }
 
 function doUndo(): void {
-  if (!state || state.moves.length === 0 || state.phase === 'won') return
+  if (anim.active || !state || state.moves.length === 0 || state.phase === 'won') return
   const next = undo(state)
   if (next === state) return
   state = next
@@ -437,21 +467,24 @@ function doUndo(): void {
 }
 
 function restartLevel(): void {
-  if (!state) return
-  if (state.phase === 'playing' && state.moves.length > 0 && !window.confirm('重来会放弃当前路线，确定继续？')) return
+  if (anim.active || !state) return
+  if (!confirmDiscard()) return
   enterLevel(state.level)
 }
 
 function chooseLevel(index: number): void {
-  if (scene === 'game' && state && state.phase === 'playing' && state.moves.length > 0 && !window.confirm('换关会放弃当前路线，确定继续？')) return
+  if (!confirmDiscard()) return
   ensureAudio()
   enterLevel(index)
 }
 
 function goHome(): void {
   if (resultOpen) closeResult()
-  setPaused(false)
+  paused = false
+  pauseOverlay.hidden = true
+  focusReturn = null
   showScene('home')
+  btnStart.focus()
 }
 
 function renderAlbum(): void {
@@ -526,21 +559,18 @@ function bindListeners(): void {
   btnStart.addEventListener('click', () => {
     ensureAudio()
     const active = save.active
-    const max = unlocked(save)
-    if (active && active.phase === 'playing' && active.level <= max) enterLevel(active.level, active)
-    else enterLevel(max)
+    if (isResumable(active)) enterLevel(active.level, active)
+    else enterLevel(unlocked(save))
   })
 
   btnAlbum.addEventListener('click', () => { ensureAudio(); showScene('album') })
   btnAlbumBack.addEventListener('click', () => showScene('home'))
 
   btnSound.addEventListener('click', () => {
-    ensureAudio()
     save = { ...save, muted: !save.muted }
     persist()
     syncSoundButtons()
-    if (save.muted && audio) void audio.suspend()
-    else if (audio) void audio.resume()
+    if (save.muted) { if (audio) void audio.suspend() } else resumeAudio()
     announce(save.muted ? '已静音' : '已开启声音')
   })
 
@@ -548,8 +578,7 @@ function bindListeners(): void {
     save = { ...save, muted: !save.muted }
     persist()
     syncSoundButtons()
-    if (save.muted && audio) void audio.suspend()
-    else if (audio) void audio.resume()
+    if (save.muted) { if (audio) void audio.suspend() } else resumeAudio()
     announce(save.muted ? '已静音' : '已开启声音')
   })
 
@@ -616,7 +645,7 @@ function bindListeners(): void {
 
   window.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') {
-      if (resultOpen) return
+      if (event.repeat || resultOpen) return
       if (scene === 'game') { setPaused(!paused); event.preventDefault() }
       return
     }
@@ -633,15 +662,17 @@ function bindListeners(): void {
 
   const suspendForBackground = (message: string): void => {
     drag = null
+    if (paused) { if (audio) void audio.suspend(); return }
     finishAnimation()
     if (scene === 'game' && !resultOpen) setPaused(true, message)
     if (audio) void audio.suspend()
   }
 
   window.addEventListener('blur', () => suspendForBackground('失焦已暂停'))
+  window.addEventListener('focus', () => resumeAudio())
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) suspendForBackground('切到后台已暂停')
-    else if (!save.muted && audio) void audio.resume()
+    else resumeAudio()
   })
 }
 
