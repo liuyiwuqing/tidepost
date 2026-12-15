@@ -13,5 +13,6 @@ Orca Run `run_41b453f9c296` · 工作项 25 · 2026-12-15。主控 Codex。分�
 |M5A → M5C|M4A 及分轮审查|规则岗 PASS|f55b86e → e2212da，28/28，已用实图验证 R06 和 R07|
 |M5B → M5D|M4B 及分轮审查|交互岗 PASS|8e10c24 → 639fe59，14/14，类型与首关偏航提示修复|
 |M5 task_947d4a92e995|两项 M4 和联调修复|Codex PASS|合并 d0f5111、b30ebe2，69c3424 双类型、42/42、生产构建与两种入口 36/36|
+|M6 task_511863b972bb|M5|Codex PASS|本机 Web 0.1.0、独立 HTML、README、PROJECT-ACCEPTANCE-REPORT、证据 04db8cf|
 
 M4 的首次交付仅代表可审查。两次交接后均由主控发现问题并退回原岗，最终以 M5 集成和浏览器验证为准。
