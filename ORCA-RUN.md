@@ -27,3 +27,17 @@
 |交互|246f98cb-0688-4a07-a6fd-7878cae65d0e|term_9b848dca-71ac-488c-b88d-8d0bea04be56|ctx_2dc64235ddff|
 
 两份任务均已读取，首条内部 task-update 进度命令触发人工确认。两份 Dispatch 保持打开。没有可供主控处理的单次审批标识。此处记录实际启动，不代表已完成实现或通过测试。
+
+### M5 首轮审查 · 暂不合并
+
+用户分别确认后，两岗按原分派完成交接。两个原生任务已结算。Codex 核对未跟踪清单、全部文件内容、暂存差异及空白检查。没有越界文件或外部资源。仅在各自本地分支保留初稿，两个写集没有交集。
+
+|分支及初稿|实际新增文件|Codex 独立复跑|
+|---|---|---|
+|tidepost/core 6eae64e|src/core.ts、src/levels.ts、tests/core.test.mjs、tests/routes.test.mjs|Node 22.22.0，node --experimental-strip-types --test tests/core.test.mjs tests/routes.test.mjs，21/21，退出 0。两源文件严格 ES2022 无 DOM 类型检查通过|
+|tidepost/web 67e281b|index.html、src/main.ts、src/sea.ts、src/input.ts、src/style.css、tests/input.test.mjs|node --experimental-strip-types --test tests/input.test.mjs，13/13，退出 0。仅输入和绘图两模块分项严格类型检查通过|
+
+1. 阻断项。先将首关右下胜局记入最好成绩并设静音，再记录右左右左右负局。encode 后 decode 得 damaged=true，最好 2 变 0，静音丢失。合法负局应能读回和撤销，拒绝胜局或终局后多走的步。Web 同时须恢复失败结算。邮册选关从 album 进入，不能以 game 场景判断是否提示放弃续局。
+2. 主控按航次数枚举可达状态。初稿最短步为 2、4、3、4、4、3、3、3、3、4、5、7。第 7 至 9 关均可右下左，11 关为 7 行 6 列。第 5 关右左下右右上下能实际末步获胜，替换不可能的首关合成测试。校准中后段解法、形状和潮门的必要性。
+3. Ego Lite 隔离渲染原 HTML 和样式，未加载游戏脚本。390×844 主操作止于约 237px，邮戳遮灯塔，截图在工作项 e305。844×390 游戏布局的方向下键底边约 508px，重来底边 564px。320×568 页面高 576px。其他问题包括首关第二步缺少方向提示、动画期间撤销、背景暂停后音频恢复以及末关重复入口。修复后仍需用集成构建实玩。
+4. 两个目录于 21:20 分别用 team.py pick --live 核实原会话 hy4flash-free，regular，coding 和 tools 可用，费率为 0.0 credits multiplier，配额和实际账单未知。复用原 Dispatch 的独立会话做一次定向返工。保留同一接口和原写集，不修改工程配置、审批或权限。
