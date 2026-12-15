@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#FFF6DF">
+  <title>潮汐邮局 · TIDE POST</title>
+  <link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+  <div id="app">
+    <p id="live" class="sr-only" aria-live="polite"></p>
+
+    <section id="scene-home" class="scene" aria-label="首页">
+      <div class="poster">
+        <svg class="poster-art" viewBox="0 0 520 220" role="img" aria-label="红顶邮船驶向暖光灯塔的原创海图">
+          <rect x="0" y="0" width="520" height="220" fill="#FFF6DF"/>
+          <rect x="10" y="10" width="500" height="200" rx="4" fill="none" stroke="#12384A" stroke-width="1.5"/>
+          <rect x="14" y="14" width="492" height="192" fill="none" stroke="#12384A" stroke-opacity="0.18"/>
+          <path d="M14 150 Q80 138 150 150 T290 150 T430 150 T506 150 L506 206 L14 206 Z" fill="#227B91"/>
+          <path d="M14 162 Q90 152 160 162 T300 162 T440 162 T506 162 L506 178 Q430 168 360 178 T220 178 T80 178 T14 178 Z" fill="#83DCD0" fill-opacity="0.55"/>
+          <path d="M14 190 Q120 182 240 190 T506 190" fill="none" stroke="#F4FFFB" stroke-opacity="0.4" stroke-width="2"/>
+          <path d="M380 150 L388 92 L400 92 L410 150 Z" fill="#FFF6DF" stroke="#12384A" stroke-width="1.5"/>
+          <path d="M386 118 L404 118 M388 134 L402 134" stroke="#AF382B" stroke-width="7"/>
+          <circle cx="394" cy="82" r="12" fill="#FFD169" stroke="#12384A" stroke-width="1.5"/>
+          <path d="M394 82 L470 58 M394 82 L470 106" stroke="#FFD169" stroke-opacity="0.5" stroke-width="2"/>
+          <path d="M370 150 L430 150 L420 158 L380 158 Z" fill="#6F8B7A"/>
+          <path d="M120 156 L280 156 L250 168 L150 168 Z" fill="#F4FFFB" fill-opacity="0.75"/>
+          <g transform="translate(196 132)">
+            <path d="M-54 4 L52 4 L34 24 L-34 24 Z" fill="#FFF6DF" stroke="#12384A" stroke-width="1.5"/>
+            <path d="M-34 4 L-18 -28 L20 -28 L40 4 Z" fill="#AF382B" stroke="#12384A" stroke-width="1.5"/>
+            <circle cx="-14" cy="-8" r="4" fill="#83DCD0" stroke="#12384A"/>
+            <circle cx="6" cy="-8" r="4" fill="#83DCD0" stroke="#12384A"/>
+            <rect x="-6" cy="10" width="14" height="8" fill="#FFD169"/>
+          </g>
+          <path d="M60 60 q8 -8 16 0 q8 -8 16 0" fill="none" stroke="#12384A" stroke-width="2"/>
+          <path d="M92 42 q6 -6 12 0 q6 -6 12 0" fill="none" stroke="#12384A" stroke-width="1.5"/>
+          <path d="M455 46 q18 6 36 0 q-18 6 -36 16 q18 -10 36 -16" fill="#6F8B7A" fill-opacity="0.5"/>
+        </svg>
+        <div class="poster-stamp" aria-hidden="true">
+          <span class="stamp-cn">潮汐邮局</span>
+          <span class="stamp-en">TIDE POST</span>
+        </div>
+      </div>
+      <div class="home-actions">
+        <button id="btn-start" class="btn btn-primary" type="button">开始投递</button>
+        <button id="btn-album" class="btn" type="button">邮册</button>
+        <button id="btn-sound" class="btn btn-quiet" type="button" aria-pressed="false">声音：开</button>
+      </div>
+      <p id="restore-note" class="note" hidden></p>
+    </section>
+
+    <section id="scene-album" class="scene" aria-label="邮册" hidden>
+      <header class="bar">
+        <button id="btn-album-back" class="btn btn-back" type="button" aria-label="返回首页">返回</button>
+        <h1 class="bar-title">邮册</h1>
+        <span class="bar-spacer"></span>
+      </header>
+      <div id="album-pages" class="album-pages"></div>
+    </section>
+
+    <section id="scene-game" class="scene" aria-label="航图" hidden>
+      <header class="bar">
+        <button id="btn-pause" class="btn btn-back" type="button" aria-label="暂停">暂停</button>
+        <h1 id="level-name" class="bar-title">第 1 关</h1>
+        <div class="bar-stats">
+          <span class="stat"><span class="stat-label">投递</span><b id="delivered-count">0/0</b></span>
+          <span class="stat"><span class="stat-label">剩余航次</span><b id="moves-left">0</b></span>
+        </div>
+      </header>
+      <div class="sea-wrap">
+        <canvas id="sea-canvas" class="sea-canvas" aria-label="海图，拖动或使用方向按钮移动邮船"></canvas>
+      </div>
+      <p id="tide-info" class="tide-info"></p>
+      <p id="hint" class="hint"></p>
+      <div class="controls">
+        <button id="btn-undo" class="btn" type="button">撤销</button>
+        <div class="dpad" role="group" aria-label="方向">
+          <button id="btn-up" class="btn btn-dir" type="button" data-dir="up" aria-label="向上">↑</button>
+          <button id="btn-left" class="btn btn-dir" type="button" data-dir="left" aria-label="向左">←</button>
+          <button id="btn-down" class="btn btn-dir" type="button" data-dir="down" aria-label="向下">↓</button>
+          <button id="btn-right" class="btn btn-dir" type="button" data-dir="right" aria-label="向右">→</button>
+        </div>
+        <button id="btn-restart" class="btn" type="button">重来</button>
+      </div>
+    </section>
+
+    <div id="overlay-pause" class="overlay" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden>
+      <div class="sheet">
+        <h2 id="pause-title">已暂停</h2>
+        <button id="btn-resume" class="btn btn-primary" type="button">继续</button>
+        <button id="btn-mute" class="btn" type="button" aria-pressed="false">静音：关</button>
+        <button id="btn-home" class="btn btn-quiet" type="button">返回首页</button>
+      </div>
+    </div>
+
+    <div id="overlay-result" class="overlay" role="dialog" aria-modal="true" aria-labelledby="result-title" hidden>
+      <div class="sheet">
+        <div id="result-stamp" class="result-stamp" aria-hidden="true">✦</div>
+        <h2 id="result-title">投递完成</h2>
+        <p id="result-detail" class="result-detail"></p>
+        <button id="btn-result-primary" class="btn btn-primary" type="button">下一关</button>
+        <button id="btn-result-secondary" class="btn" type="button">重玩本关</button>
+        <button id="btn-result-album" class="btn btn-quiet" type="button">回邮册</button>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
