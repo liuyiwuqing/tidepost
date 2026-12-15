@@ -6,8 +6,8 @@ Orca Run `run_41b453f9c296` · 工作项 25 · 2026-12-15。主控 Codex。此�
 |---|---|---|---|
 |M0 task_1cf460b55e14|无|Codex PASS|原目录为 folder，新仓已注册，历史校准工程独立|
 |M1 task_4f4b3bd705f3|M0|Codex PASS|PROJECT-CHARTER、CONTEXT|
-|M2 task_72e358aa3fc4|M1|Codex 评审|PRD、GAME-DESIGN、TECHNICAL-ARCHITECTURE、UI-ART-GUIDELINES、ADR|
-|M3 task_56b99f12aec5|M2|Codex 待冻结|工程工具链与 Git 基线|
+|M2 task_72e358aa3fc4|M1|Codex PASS|提交 720943b，产品、海图、交互和契约评审|
+|M3 task_56b99f12aec5|M2|Codex 工具自检 PASS|pnpm 11.0.8 固定版本，离线冻结安装、Vite 8.4.3、TS 7.0.2 通过，Node 仅启动，0 项产品测试|
 |M4 航海规则和关卡|M3|规则岗待派发|规则、存档、12 关和求解证据|
 |M4 航图与交互|M3|交互岗待派发|Web、视觉、输入、声音和手势测试|
 |M5 审查与联调|两项 M4|Codex 未开始|差异、构建、自动化、实玩证据|
