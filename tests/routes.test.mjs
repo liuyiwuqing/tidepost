@@ -192,21 +192,26 @@ test('终关：含两类门、par>=7、两类门均在最短解上', () => {
   assert.deepEqual([...crossed].sort(), ['A', 'B'])
 })
 
-function passesThroughH(level, path) {
+// 真正的“穿过灯塔”：H 出现在滑行路径的内部格，不含出发格与落点格。
+// 同时用核心 move 复核该步未判胜（中途穿过不算靠岸）。
+function passesThroughH(index, path) {
+  const level = levels[index]
   const flat = level.rows.join('')
   const h = flat.indexOf('H')
-  let s = rawStart(level)
+  let core = start(index)
+  let found = false
   for (const d of path) {
-    const target = slideTo(level, s.boat, d, s.tide)
-    if (target !== s.boat) {
-      const cells = pathBetween(level, s.boat, target, d)
-      if (cells.includes(h) && target !== h) return true
-      const remaining = new Set(s.remaining)
-      for (const i of cells) remaining.delete(i)
-      s = { boat: target, remaining, tide: s.tide === 'high' ? 'low' : 'high' }
+    const before = core
+    const after = move(core, d)
+    if (after === before) continue
+    const interior = pathBetween(level, before.boat, after.boat, d).slice(1, -1)
+    if (interior.includes(h)) {
+      assert.notEqual(after.phase, 'won', '中途穿过灯塔不应判胜')
+      found = true
     }
+    core = after
   }
-  return false
+  return found
 }
 
 test('章节方形规格：1-4 为 5x5，5-8 为 5x5/6x6，9-12 为 6x6/7x7', () => {
@@ -247,13 +252,36 @@ test('中后段挑战：7-11 关 par 约 4-7 且最短解各不相同', () => {
   assert.equal(new Set(paths).size, paths.length, '7-11 关最短解应各不相同')
 })
 
-test('至少一关能穿过灯塔且不算胜', () => {
-  let found = false
+test('至少一条最优解真正穿过灯塔（不含出发格与落点格）且未判胜', () => {
+  const hits = []
   for (let i = 0; i < levels.length; i++) {
     const sol = bfs(levels[i])
-    if (sol && passesThroughH(levels[i], sol.path)) found = true
+    if (sol && passesThroughH(i, sol.path)) hits.push(i)
   }
-  assert.equal(found, true)
+  assert.ok(hits.length > 0, '需要至少一关最优解中途穿过灯塔')
+})
+
+test('真实可达路线：第 10 关停在退门上，门关闭后仍能驶离', () => {
+  let s = start(9)
+  s = move(s, 'down') // (0,0)->(2,0)，退潮
+  assert.equal(s.tide, 'low')
+  s = move(s, 'right') // 退潮停在 B(2,2)，随后涨潮 B 关闭
+  assert.equal(s.boat, 16, '落在退门格上')
+  assert.equal(s.tide, 'high', '脚下退门已关闭')
+  assert.equal(s.phase, 'playing')
+  const left = move(s, 'down') // 脚下门关闭仍可离开
+  assert.notEqual(left.boat, s.boat, '门虽关闭仍能驶离')
+  assert.equal(left.phase, 'playing')
+})
+
+test('真实可达路线：第 9 关一次滑行投递两个信封', () => {
+  let s = start(8)
+  for (const d of ['down', 'right', 'left', 'up']) s = move(s, d)
+  assert.equal(s.boat, 0)
+  assert.equal(s.remaining.length, 2, '滑行前剩两封')
+  const after = move(s, 'right')
+  assert.equal(after.remaining.length, 0, '一次滑行送达两封')
+  assert.deepEqual(after.moves, ['down', 'right', 'left', 'up', 'right'])
 })
 
 test('邮册成绩：stampsFor 对 par / par+1 / 其他 / 0', () => {
