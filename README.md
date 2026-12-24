@@ -1,5 +1,7 @@
 # 潮汐邮局 · Tidepost
 
+[![CI](https://github.com/liuyiwuqing/tidepost/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/liuyiwuqing/tidepost/actions/workflows/ci.yml)
+
 短局航海解谜。划一次，船滑到障碍前，沿路投递。潮门每个有效航次切换一次。送完所有信后停在灯塔，尝试以最短航次集齐 36 枚邮戳。
 
 ## 在线试玩
@@ -46,4 +48,6 @@ pnpm serve           # 仅本机提供候选 Web 目录
 
 ## 维护
 
-先读 [接口与存档契约 v1/v1.1](TECHNICAL-ARCHITECTURE.md)、[工作室阶段台账](docs/stages.json)、[发布台账](docs/RELEASE.md) 和 [工程约定](AGENTS.md)。`pnpm typecheck` 分别检查 Web、纯核心与无 DOM 原生三套严格配置。变更三端共享行为时同时跑 `pnpm qa` 与 `pnpm test:native`；详见 [0.2.0 验收报告](PROJECT-ACCEPTANCE-REPORT.md)、[原生 VM 证据](qa/NATIVE-VALIDATION.md)、[路线图](ROADMAP.md)。
+先读 [接口与存档契约 v1/v1.1](TECHNICAL-ARCHITECTURE.md)、[工作室阶段台账](docs/stages.json)、[发布台账](docs/RELEASE.md) 和 [工程约定](AGENTS.md)。`pnpm typecheck` 分别检查 Web、纯核心与无 DOM 原生三套严格配置。变更三端共享行为时同时跑 `pnpm qa` 与 `pnpm test:native`；详见 [0.2.0 验收报告](PROJECT-ACCEPTANCE-REPORT.md)、[原生 VM 证据](qa/NATIVE-VALIDATION.md)、[CI 验证记录](qa/CI-VALIDATION.md)、[路线图](ROADMAP.md)。
+
+远端 CI（`.github/workflows/ci.yml`）在 push `main` 与 `pull_request` 上执行类型检查、三端构建、`pnpm test`、`pnpm test:native` 与 `pnpm qa`。
