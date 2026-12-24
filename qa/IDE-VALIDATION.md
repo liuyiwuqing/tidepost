@@ -77,3 +77,8 @@
 |真机 Android/iPhone、正式 AppID、预览/上传、审核|BLOCKED / NOT STARTED|BLOCKED / NOT STARTED|
 
 未覆盖：正式 AppID 导入与主体/类目核对、扫码预览、上传提审与发布、Android/iPhone 真机、音频真实解码与听感、前后台切换/恢复真机行为、第 2–12 关与邮册/暂停/静音/重来等全量交互、横竖屏切换、低版本 IDE 与基础库兼容。恢复条件：Owner 提供正式抖音 AppID（及微信正式账号如需替换测试号）并授权账号操作后，再执行预览/上传与真机验收；原生绘制偏移与微信首次坏档提示需另开修复任务回归。
+
+## 提交与远端 CI
+
+- 证据提交 `6ec8042`（`docs: 记录双端 IDE 编译与首关模拟器实测`）已推送到 `origin main`。
+- 远端 GitHub Actions run [`51512137444`](https://github.com/liuyiwuqing/tidepost/actions/runs/51512137444) job `verify` success（23 秒）：安装、类型检查、三端构建、58/58 单测、16/16 原生 VM、`Local QA PASS` 全部通过。

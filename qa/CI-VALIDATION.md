@@ -53,3 +53,16 @@
 
 - `pull_request` 触发尚未实测，本次仅验证 `main` push。
 - CI 仅覆盖本地自动化与三端构建；真机、上传/审核等平台阻塞不变；IDE 编译与模拟器首关已另行实测，见 [IDE 实测](IDE-VALIDATION.md)。
+
+## IDE 证据提交 CI 复验
+
+2026-12-24 推送双端 IDE 实测证据与文档（`6ec8042`，`docs: 记录双端 IDE 编译与首关模拟器实测`）后再次触发 `main` CI：
+
+|项目|结果|
+|---|---|
+|运行链接|<https://github.com/liuyiwuqing/tidepost/actions/runs/51512137444>|
+|提交|`6ec8042`（`main`）|
+|事件/分支|`push` / `main`|
+|Job `verify`|success，23 秒（04:48:31Z–04:48:54Z）|
+
+全部步骤 success：`Install dependencies`、`Typecheck`、`Build Web`、`Build Douyin`、`Build WeChat`、`Unit tests`（58/58）、`Native VM tests`（16/16）、`Local QA`（`Local QA PASS`）。新增 `qa/IDE-VALIDATION.md` 与 `qa/ide-*.png|jpg` 未改 `tools/qa.mjs` / `tools/release.mjs` 校验规则，CI 仅覆盖本地自动化与三端构建；IDE 实测见 [IDE 实测](IDE-VALIDATION.md)。
