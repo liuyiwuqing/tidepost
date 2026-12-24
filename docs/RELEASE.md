@@ -3,7 +3,7 @@
 |版本|状态|提交/标签|说明|
 |---|---|---|---|
 |0.1.0|本地 Web MVP 签收|`69c3424`，无远端|36/36 邮戳，42/42 测试，离线单文件；无平台发布|
-|0.2.0|本地候选 + GitHub Pages 公网预览 + 双端 IDE 测试标识实测（缺陷已修复复测）|`0691ec6`（源码 main）；`gh-pages` 部署提交 `3f77bd1`，无标签|`releases/v0.2.0` 含 Web/抖音/微信三端与本地 QA 报告（修复前生成的不可变归档，摘要绑定校验仍通过）；`pnpm select 0.2.0` 与 `pnpm status` 校验通过；Web 构建已部署 <https://liuyiwuqing.github.io/tidepost/> 并实测首关通关；双端 IDE 以测试标识实测编译与首关归港，海图偏移/透明清屏与微信首次无档误提示已修复复测（见 [IDE 实测](../qa/IDE-VALIDATION.md)）|
+|0.2.0|本地候选 + GitHub Pages 公网预览 + 双端 IDE 测试标识实测（缺陷已修复复测）|`0691ec6`（源码 main，后续 `fe33e17` 为缺陷修复提交）；`gh-pages` 部署提交 `3f77bd1`，无标签|`releases/v0.2.0` 含 Web/抖音/微信三端与本地 QA 报告（修复前生成的不可变归档，摘要绑定校验仍通过）；`pnpm select 0.2.0` 与 `pnpm status` 校验通过；Web 构建已部署 <https://liuyiwuqing.github.io/tidepost/> 并实测首关通关；双端 IDE 以测试标识实测编译与首关归港，海图偏移/透明清屏与微信首次无档误提示已修复复测（见 [IDE 实测](../qa/IDE-VALIDATION.md)）|
 
 ## 本地候选流程
 
@@ -28,6 +28,8 @@ IDE 实测与缺陷修复（2026-12-24）：抖音开发者工具 4.5.7 与微�
 2026-12-24 接入 GitHub Actions `.github/workflows/ci.yml`：`push` `main` 与 `pull_request` 触发，`ubuntu-latest`，Node 22.22.0 + pnpm 11.0.8，`contents: read`、15 分钟超时与 pnpm 缓存；执行 `pnpm install --frozen-lockfile --ignore-scripts`、`pnpm typecheck`、三端构建、`pnpm test`、`pnpm test:native`、`pnpm qa`。`tools/qa.mjs` 不依赖浏览器；`tests/native.test.mjs` 会比对 `dist/douyin` 与 `dist/wechat` 产物，因此洁净检出时 CI 先完成三端构建再跑 `pnpm test`。
 
 首次真实运行：run [`51509378335`](https://github.com/liuyiwuqing/tidepost/actions/runs/51509378335)，提交 `dd8e35b`（`main`），job `verify` success（22 秒，全部步骤成功；58/58 与 16/16 通过，`Local QA PASS`）。CI 只复验本地自动化与三端构建，不代表真机/上传/审核解阻；IDE 编译与模拟器实测另见 [IDE 实测](../qa/IDE-VALIDATION.md)。详见 [CI 验证记录](../qa/CI-VALIDATION.md)。
+
+缺陷修复提交复验（2026-12-24）：推送 `fe33e17` 后 run [`51514446267`](https://github.com/liuyiwuqing/tidepost/actions/runs/51514446267) job `verify` success（22 秒）：三端构建（Web 39,894 B / 抖音 72,719 B / 微信 72,798 B）、`pnpm test` 62/62、`pnpm test:native` 20/20、`pnpm qa`（`Local QA PASS`）全部通过。CI 只复验本地自动化与三端构建，不代表真机/上传/审核解阻；IDE 复测见 [IDE 实测](../qa/IDE-VALIDATION.md)。
 
 ## 工具差异
 

@@ -66,3 +66,17 @@
 |Job `verify`|success，23 秒（04:48:31Z–04:48:54Z）|
 
 全部步骤 success：`Install dependencies`、`Typecheck`、`Build Web`、`Build Douyin`、`Build WeChat`、`Unit tests`（58/58）、`Native VM tests`（16/16）、`Local QA`（`Local QA PASS`）。新增 `qa/IDE-VALIDATION.md` 与 `qa/ide-*.png|jpg` 未改 `tools/qa.mjs` / `tools/release.mjs` 校验规则，CI 仅覆盖本地自动化与三端构建；IDE 实测见 [IDE 实测](IDE-VALIDATION.md)。
+
+
+## 缺陷修复提交 CI 复验
+
+2026-12-24 推送修复提交 `fe33e17`（`fix: 修复原生海图绘制偏移与微信首次无档误提示`）后再次触发 `main` CI：
+
+|项目|结果|
+|---|---|
+|运行链接|<https://github.com/liuyiwuqing/tidepost/actions/runs/51514446267>|
+|提交|`fe33e17`（`main`）|
+|事件/分支|`push` / `main`|
+|Job `verify`|success，22 秒（05:04:39Z–05:05:01Z）|
+
+全部步骤 success：`Install dependencies`、`Typecheck`、`Build Web`（`web 39894 bytes 3 files`）、`Build Douyin`（`douyin 72719 bytes 6 files`）、`Build WeChat`（`wechat 72798 bytes 6 files`）、`Unit tests`（62/62）、`Native VM tests`（20/20）、`Local QA`（`Local QA PASS`）。本次新增 4 项 VM 回归测试与双端 IDE 复测证据，见 [IDE 实测](IDE-VALIDATION.md)；CI 仅覆盖本地自动化与三端构建，正式 AppID、真机、上传与审核仍待 Owner。

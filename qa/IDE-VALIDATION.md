@@ -95,4 +95,5 @@
 ## 提交与远端 CI
 
 - 前序证据提交 `6ec8042`（`docs: 记录双端 IDE 编译与首关模拟器实测`）与 `94fef76`（`docs: 补充 IDE 证据提交的 CI 复验记录`）已推送到 `origin main`。
-- 本次缺陷修复、回归测试、重构建、截图与文档提交及远端 CI 结果见文末更新（推送后补记）。
+- 本次修复提交 `fe33e17`（`fix: 修复原生海图绘制偏移与微信首次无档误提示`）已推送到 `origin main`（`94fef76..fe33e17`）。
+- 远端 GitHub Actions run [`51514446267`](https://github.com/liuyiwuqing/tidepost/actions/runs/51514446267) job `verify` success（22 秒）：`Typecheck`、`Build Web`（`web 39894 bytes 3 files`）、`Build Douyin`（`douyin 72719 bytes 6 files`）、`Build WeChat`（`wechat 72798 bytes 6 files`）、`Unit tests` 62/62、`Native VM tests` 20/20、`Local QA`（`Local QA PASS`）全部通过。
