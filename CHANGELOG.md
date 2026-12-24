@@ -7,7 +7,7 @@
 - 新增 `pnpm build:web`、`pnpm build:douyin`、`pnpm build:wechat` 与三端自包含产物；抖音 71,402 B、微信 71,481 B，均低于 4MB 主包预算。
 - 新增 `tests/native.test.mjs` 16 项无浏览器 VM/契约测试，总计 58/58 通过；双端均以最短解复现 12 关 36/36 邮戳并与纯规则存档逐字节一致。
 - 新增 `studio.json`、`docs/stages.json`、`tools/qa.mjs`、`tools/release.mjs`，跑通 `pnpm qa`、`pnpm candidate`、`pnpm select 0.2.0`、`pnpm status`，生成 `releases/v0.2.0` 本地候选（未上传、未推送、未打标签）。
-- 双端 IDE 编译、真机与平台上传未执行，等待 Owner 提供正式 AppID 与授权；详见 [0.2.0 验收报告](PROJECT-ACCEPTANCE-REPORT.md)。
+- 2026-12-24 双端 IDE 编译与首关模拟器归港已用测试标识实测 PASS（抖音 4.5.7 `testAppId`；微信 2.02.2612112 小游戏测试号副本），控制台无 error/warn；原生海图绘制偏移/透明清屏画面缺陷与微信首次无档误提示另记，详见 [IDE 实测](qa/IDE-VALIDATION.md)。真机与平台上传仍未执行，等待 Owner 提供正式 AppID 与授权；详见 [0.2.0 验收报告](PROJECT-ACCEPTANCE-REPORT.md)。
 - 2026-12-24 经 Owner 授权，源码推送至公开仓库 <https://github.com/liuyiwuqing/tidepost>，0.2.0 Web 构建部署到 GitHub Pages <https://liuyiwuqing.github.io/tidepost/>；ego-browser 实测首关 2 航次归港。平台上传与生产发布仍未执行。
 
 ## 0.1.0 · 2026-12-15 · 本地 Web MVP

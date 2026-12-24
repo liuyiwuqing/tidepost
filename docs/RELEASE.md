@@ -3,7 +3,7 @@
 |版本|状态|提交/标签|说明|
 |---|---|---|---|
 |0.1.0|本地 Web MVP 签收|`69c3424`，无远端|36/36 邮戳，42/42 测试，离线单文件；无平台发布|
-|0.2.0|本地候选 + GitHub Pages 公网预览|`0691ec6`（源码 main）；`gh-pages` 部署提交 `3f77bd1`，无标签|`releases/v0.2.0` 含 Web/抖音/微信三端与本地 QA 报告；`pnpm select 0.2.0` 与 `pnpm status` 校验通过；Web 构建已部署 <https://liuyiwuqing.github.io/tidepost/> 并实测首关通关|
+|0.2.0|本地候选 + GitHub Pages 公网预览 + 双端 IDE 测试标识实测|`0691ec6`（源码 main）；`gh-pages` 部署提交 `3f77bd1`，无标签|`releases/v0.2.0` 含 Web/抖音/微信三端与本地 QA 报告；`pnpm select 0.2.0` 与 `pnpm status` 校验通过；Web 构建已部署 <https://liuyiwuqing.github.io/tidepost/> 并实测首关通关；双端 IDE 以测试标识实测编译与首关归港（见 [IDE 实测](../qa/IDE-VALIDATION.md)）|
 
 ## 本地候选流程
 
@@ -14,18 +14,20 @@
 |阶段|Web|抖音|微信|
 |---|---|---|---|
 |本地测试与构建|PASS|PASS|PASS|
-|IDE 编译|不适用|BLOCKED|BLOCKED|
+|IDE 编译|不适用|PASS（测试 AppID `testAppId`；首关模拟器归港；绘制偏移缺陷见下）|PASS（小游戏测试号副本；首关模拟器归港；绘制偏移缺陷见下）|
 |真机|PARTIAL（0.1.0 仿真）|BLOCKED|BLOCKED|
 |预览与上传|PASS（GitHub Pages 公网预览，2026-12-24）|BLOCKED|BLOCKED|
 |审核、灰度、正式版|NOT STARTED|NOT STARTED|NOT STARTED|
 
-恢复条件：Owner 提供正式 AppID 与账号授权，导入产物可写副本完成 IDE 与真机验收，并核对主体、类目、备案/版号适用性、隐私与内容权利。源码 main 已推送到公开仓库 `liuyiwuqing/tidepost`；平台侧仍未上传、未发布，未创建版本标签。
+IDE 实测（2026-12-24）：抖音开发者工具 4.5.7 与微信开发者工具 2.02.2612112 均在独立可写副本中完成编译，控制台无 error/warn；真实点击开始后，抖音用右滑 + 屏幕 ↓ 按钮、微信用右滑 + 下滑均完成第 1 关「向右→向下」2 航次归港并获 3 枚邮戳。测试 AppID 仅写入忽略副本，仓库模板未写正式 AppID。实测发现双端共有的原生海图绘制偏移/透明清屏画面缺陷（标题被清、棋盘左上偏移、留透明带）及微信首次无档误提示「存档损坏」，本次未改渲染/玩法源码，需后续修复回归。完整命令、退出码、探针与截图见 [IDE 实测](../qa/IDE-VALIDATION.md)。
+
+恢复条件：Owner 提供正式 AppID 与账号授权，完成真机、预览与上传验收，并核对主体、类目、备案/版号适用性、隐私与内容权利；原生绘制偏移与首次坏档提示另行修复验证。源码 main 已推送到公开仓库 `liuyiwuqing/tidepost`；平台侧仍未上传、未发布，未创建版本标签。
 
 ## CI 自动化
 
 2026-12-24 接入 GitHub Actions `.github/workflows/ci.yml`：`push` `main` 与 `pull_request` 触发，`ubuntu-latest`，Node 22.22.0 + pnpm 11.0.8，`contents: read`、15 分钟超时与 pnpm 缓存；执行 `pnpm install --frozen-lockfile --ignore-scripts`、`pnpm typecheck`、三端构建、`pnpm test`、`pnpm test:native`、`pnpm qa`。`tools/qa.mjs` 不依赖浏览器；`tests/native.test.mjs` 会比对 `dist/douyin` 与 `dist/wechat` 产物，因此洁净检出时 CI 先完成三端构建再跑 `pnpm test`。
 
-首次真实运行：run [`51509378335`](https://github.com/liuyiwuqing/tidepost/actions/runs/51509378335)，提交 `dd8e35b`（`main`），job `verify` success（22 秒，全部步骤成功；58/58 与 16/16 通过，`Local QA PASS`）。CI 只复验本地自动化与三端构建，不代表 IDE/真机/上传解阻。详见 [CI 验证记录](../qa/CI-VALIDATION.md)。
+首次真实运行：run [`51509378335`](https://github.com/liuyiwuqing/tidepost/actions/runs/51509378335)，提交 `dd8e35b`（`main`），job `verify` success（22 秒，全部步骤成功；58/58 与 16/16 通过，`Local QA PASS`）。CI 只复验本地自动化与三端构建，不代表真机/上传/审核解阻；IDE 编译与模拟器实测另见 [IDE 实测](../qa/IDE-VALIDATION.md)。详见 [CI 验证记录](../qa/CI-VALIDATION.md)。
 
 ## 工具差异
 

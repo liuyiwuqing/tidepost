@@ -29,4 +29,4 @@ M4 的首次交付仅代表可审查。两次交接后均由主控发现问题�
 |抖音/微信独立入口与构建|PASS|`native/*`、`tools/build-native.mjs`；71,402 B / 71,481 B，各 6 文件|
 |原生 VM 契约与三端规则一致|PASS|`tests/native.test.mjs` 16 项；`pnpm test` 58/58，双端 12 关 36/36|
 |工作室 QA 与本地候选|PASS（本地）|`pnpm qa` 7/7、`pnpm candidate`、`pnpm select 0.2.0`、`pnpm status`；工具 gap 已登记|
-|双端 IDE、真机、上传与合规|BLOCKED / NOT STARTED|缺正式 AppID 与 Owner 授权，见 [验收报告](PROJECT-ACCEPTANCE-REPORT.md) 第八节|
+|双端 IDE、真机、上传与合规|IDE 测试标识实测 PASS；真机/上传/合规 BLOCKED / NOT STARTED|双端 IDE 编译与首关模拟器归港已实测（[IDE 证据](qa/IDE-VALIDATION.md)，绘制偏移缺陷另记）；正式 AppID、真机、上传仍缺 Owner 授权，见 [验收报告](PROJECT-ACCEPTANCE-REPORT.md) 第八节|

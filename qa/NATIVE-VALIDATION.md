@@ -46,10 +46,12 @@
 |端|本地测试|本地构建|IDE 编译|真机|上传/发布|
 |---|---|---|---|---|---|
 |Web|PASS（0.1.0 浏览器实玩 + 0.2.0 回归）|PASS|不适用|PARTIAL（0.1.0 仿真，0.2.0 未重测真机）|NOT STARTED|
-|抖音|PASS（模拟宿主 8/8）|PASS|BLOCKED|BLOCKED|BLOCKED|
-|微信|PASS（模拟宿主 8/8）|PASS|BLOCKED|BLOCKED|BLOCKED|
+|抖音|PASS（模拟宿主 8/8）|PASS|PASS（测试 AppID `testAppId`；首关模拟器归港；[IDE 实测](IDE-VALIDATION.md)）|BLOCKED|BLOCKED|
+|微信|PASS（模拟宿主 8/8）|PASS|PASS（小游戏测试号副本；首关模拟器归港；[IDE 实测](IDE-VALIDATION.md)）|BLOCKED|BLOCKED|
 
-BLOCKED 恢复条件：Owner 提供正式 AppID 与账号授权，导入 `dist/douyin`、`dist/wechat` 的可写副本，在各自 IDE 编译、截图、模拟器交互，再分别做 Android 与 iPhone 真机；复核主体、类目、备案/版号适用性与隐私配置。模拟宿主结果不得外推为 IDE/真机通过。
+2026-12-24 更新：双端已在独立可写副本完成 IDE 编译、首关「向右→向下」归港与控制台无 error/warn 验证，同时发现原生海图绘制偏移/透明清屏画面缺陷与微信首次无档误提示，详见 [IDE 实测](IDE-VALIDATION.md)。模拟宿主结果不得外推为真机；IDE 结果仅限测试标识与模拟器范围。
+
+BLOCKED 恢复条件：Owner 提供正式 AppID 与账号授权，完成预览/上传，再分别做 Android 与 iPhone 真机；复核主体、类目、备案/版号适用性与隐私配置。原生画面缺陷应先修复并在 IDE 回归。
 
 ## 工作室工具 gap
 

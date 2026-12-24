@@ -25,7 +25,8 @@
 ### 0.2.0 已完成与剩余
 
 - **PASS（本地）**：三端构建、58 项自动化、原生 VM 契约、本地 QA 与 `releases/v0.2.0` 候选；`src/core.ts` / `src/levels.ts` / `src/input.ts` 与 `tidepost.v1` 保持兼容。
-- **BLOCKED（待 Owner）**：正式 AppID、IDE 编译与模拟器交互、Android/iPhone 真机、主体/备案/版号/隐私签证。恢复条件见 [验收报告](PROJECT-ACCEPTANCE-REPORT.md) 第八节。
+- **PASS（测试标识 IDE 范围）**：双端 IDE 编译与首关模拟器归港已实测（[IDE 证据](qa/IDE-VALIDATION.md)）；原生海图绘制偏移/透明清屏与微信首次无档提示待修复回归。
+- **BLOCKED（待 Owner）**：正式 AppID、Android/iPhone 真机、预览上传、主体/备案/版号/隐私签证。恢复条件见 [验收报告](PROJECT-ACCEPTANCE-REPORT.md) 第八节。
 - **PARTIAL**：工作室共享脚本对独立项目存在硬编码 gap，本仓已做最小本地适配；待根目录统一支持后再切回共享脚本。
 
 若试玩支持增加复玩目标，沿用邮册展示章节最短航次挑战。海图编辑器待手工关卡维护成本上升再立项。暂缓排行榜、在线服务、货币和付费。原生提交、预览上传、外部招募与生产发布另需授权。
