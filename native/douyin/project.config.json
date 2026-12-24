@@ -1,0 +1,6 @@
+{
+  "description": "潮汐邮局 Tidepost 0.2.0 抖音原生本地候选；未设置 AppID，待 Owner 提供正式 AppID 后再配置上传",
+  "setting": {
+    "es6": true
+  }
+}

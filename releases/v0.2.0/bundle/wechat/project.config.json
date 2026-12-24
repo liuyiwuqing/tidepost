@@ -1,0 +1,9 @@
+{
+  "projectname": "tidepost-wechat",
+  "compileType": "game",
+  "appid": "",
+  "description": "潮汐邮局 Tidepost 0.2.0 微信原生本地候选；appid 为空，IDE 导入需 Owner 正式 AppID 或测试号，未上传",
+  "setting": {
+    "es6": true
+  }
+}

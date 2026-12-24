@@ -17,3 +17,16 @@ Orca Run `run_41b453f9c296` · 工作项 25 · 2026-12-15。主控 Codex。分�
 |M7 task_b24e85b81fd9|M6 签收 b98a36e|Codex 规划 PASS|[0.2.0 路线](ROADMAP.md) 记录难度、旧档、真机与抖音验证顺序，未启动下版开发|
 
 M4 的首次交付仅代表可审查。两次交接后均由主控发现问题并退回原岗，最终以 M5 集成和浏览器验证为准。
+
+## 0.2.0 · 三端与工作室流水线（2026-12-24）
+
+工作树 `liuyiwuqing/tidepost-release`（分支自 main `f11d967`），Worker `task_91bd194e1d3d` / `ctx_bde79322f761`。
+
+|工作|状态|证据|
+|---|---|---|
+|官方平台文档复核（2026-12-24）|PASS|抖音开发指南与微信入门/代码包与 `studio-docs` 一致，见 [TECHNICAL-ARCHITECTURE.md](TECHNICAL-ARCHITECTURE.md)|
+|共享渲染视口与原生运行时|PASS|`src/sea.ts` 最小扩展、`src/native-runtime.ts`，Web 行为与 `tidepost.v1` 不变|
+|抖音/微信独立入口与构建|PASS|`native/*`、`tools/build-native.mjs`；71,402 B / 71,481 B，各 6 文件|
+|原生 VM 契约与三端规则一致|PASS|`tests/native.test.mjs` 16 项；`pnpm test` 58/58，双端 12 关 36/36|
+|工作室 QA 与本地候选|PASS（本地）|`pnpm qa` 7/7、`pnpm candidate`、`pnpm select 0.2.0`、`pnpm status`；工具 gap 已登记|
+|双端 IDE、真机、上传与合规|BLOCKED / NOT STARTED|缺正式 AppID 与 Owner 授权，见 [验收报告](PROJECT-ACCEPTANCE-REPORT.md) 第八节|

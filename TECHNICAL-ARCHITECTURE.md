@@ -41,3 +41,13 @@ main 唯一引用 core，管理首页、邮册、游戏、暂停、结算及声�
 ## 平台资料
 
 已查阅 [Vite 指南](https://vite.dev/guide/)、[Pointer Events](https://developer.mozilla.org/en-US/docs/Web/API/Pointer_events)、[Web 本地存储](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage) 与 [抖音小游戏开发指南](https://developer.open-douyin.com/docs/resource/zh-CN/mini-game/develop/guide/dev-guide/bytedance-mini-game)。原生端需另建画布、输入、生命周期、存储和音频适配；Web 结果不外推。
+
+## 0.2.0 原生边界（v1 契约不变）
+
+2026-12-24 复核官方最新文档：抖音[开发指南](https://developer.open-douyin.com/docs/resource/zh-CN/mini-game/develop/guide/dev-guide/bytedance-mini-game)确认 `game.js`/`game.json`/`project.config.json` 三文件、纯 JS VM 无 DOM/BOM、首个 `tt.createCanvas` 上屏、`tt.onTouch*`、`tt.get/setStorageSync`、普通包 20MB / 分包主包 4MB；微信[入门](https://developers.weixin.qq.com/minigame/dev/guide/develop/start.html)与[代码包](https://developers.weixin.qq.com/minigame/dev/guide/base-ability/code-package.html)确认 `wx.createCanvas`、触控事件、总 30M / 主包 4M、无 AppID 可用测试号体验但不能上传。与 `studio-docs` 记录一致，无冲突。
+
+- **共享层**：`src/core.ts`、`src/levels.ts`、`src/input.ts` 零改动；`src/sea.ts` 仅将画布与视口类型放宽为结构化的 `SeaCanvas` / `SeaViewport`，Web 端省略 viewport 时行为与 0.1.0 一致，原生端传入显式 `width/height/dpr` 且关闭 `ResizeObserver`。
+- **原生运行时 `src/native-runtime.ts`**：平台中立，绝不出现 `window`/`document`/`tt`/`wx` 标识符。`mount<T>(host, info, point)` 接收宿主接口与触摸坐标映射；`adaptContext` 补齐宿主可能缺失的 `ellipse`、`setLineDash`、`setTransform`，保证三端复用同一海图绘制。事件驱动重绘，无持续帧循环。
+- **平台入口**：`native/douyin.game.ts` 仅引用全局 `tt` 并映射 `screenX/screenY`；`native/wechat.game.ts` 仅引用全局 `wx` 并映射 `clientX/clientY`。`tools/build-native.mjs` 以 esbuild 输出 `platform: neutral, format: iife, target: es2018` 单文件，并校验产物不含跨端与 DOM/BOM 标记或远程 URL。
+- **原生交互与存档**：手势阈值沿用 `MIN_DRAG_PX=18`、`AXIS_RATIO=1.2`，多指取消；画布按钮覆盖首页/邮册/方向/撤销/重来/暂停/结算/确认，命中区按 `safeArea` 布局。存档沿用 `tidepost.v1` 与 `decode/encode`，坏档恢复、写入拒绝均静默降级；`onHide` 暂停并销毁音频，`onShow` 重绘但不自动恢复操作。音频优先 `createInnerAudioContext` 播放 `native-assets/*.wav`，缺失或失败静默降级。
+- **构建与候选**：`vite.config.mjs` 与 `tools/build-web.mjs` 将 Web 输出至 `dist/web` 并写 `output/web.json`；`tools/qa.mjs` 与 `tools/release.mjs` 沿用工作室报告与候选绑定结构，但命令清单按独立项目实际能力裁剪且不复制 studio `shared-assets`。`node shared-tools/build/release.mjs` 在独立项目上会因缺少 `shared-assets` 和固定 9 条命令而失败，故本仓提供等价本地适配并在报告中登记该 gap。

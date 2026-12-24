@@ -4,6 +4,8 @@
 
 **本地 Web MVP 通过。** 在生产构建预览和离线 HTML 中分别从首关打到终章，均获得 36/36 枚邮戳。通过严格类型检查和全部 42 项自动化测试。两个独立的 Orca Worker 交付了代码和测试。平台发布、手机真机验证和真实用户留存验证不在本次结论内。
 
+**0.2.0 三端适配与本地候选 PASS（仅限本地自动化与构建）。** 2026-12-24 在本工作树 `liuyiwuqing/tidepost-release` 补齐抖音/微信原生入口与工作室 QA/候选流程，58/58 自动化测试通过，`releases/v0.2.0` 为本地候选。双端 IDE 编译、真机、上传与审核均未执行，详见第八节。
+
 ## 一、游戏与交付
 
 玩家驾驶邮船，滑行时沿途派信，遇礁石、海界或关闭的潮门才停下。每走一步，潮门开闭对调。送完信还要停在灯塔上。三章共 12 关，按航次评星，邮册只计各关最好成绩。首页、续局、选关、撤销、暂停、重来、失败补救、通关结算、静音和减弱动态已接通。
@@ -78,3 +80,21 @@ Orca 1.4.310，本地 Run `run_41b453f9c296`，工作项 25。Codex 负责立项
 ## 七、遗留与下一版本
 
 第 9 至 11 关可以绕门，第 10、11 关各有四步解。终关确实需要两类门，但中段难度可能回落。下一版优先观察玩家如何理解停港和换潮，再决定调图。先保护旧档重放，补充触控真机、后台切换、短屏可读性和性能证据。抖音原生先以首尾关验证适配成本，微信另行排期。内容扩展以新海图和最短航次挑战为主，不接入付费、账号或统计。具体顺序与退出条件见 [ROADMAP.md](ROADMAP.md)。
+
+## 八、0.2.0 三端与工作室发布流水线（2026-12-24）
+
+本轮由 MiniGame Studio Worker 在独立工作树 `liuyiwuqing/tidepost-release`（分支自 main `f11d967`）完成，不修改 `/Users/lywq/Personalspace/minigames` 根目录共享文件。目标是把已验收的 Web 玩法做成可复用三端样板：纯规则 `src/core.ts` / `src/levels.ts` / `src/input.ts` 零改动，新增平台中立运行时 `src/native-runtime.ts` 与独立入口 `native/douyin.game.ts`、`native/wechat.game.ts`，`src/sea.ts` 只增加结构化视口参数以复用同一原创 Canvas 绘制。存档键 `tidepost.v1` 与编解码契约不变。
+
+开工前按 SOUL 要求复核官方最新文档（2026-12-24）：[抖音开发指南](https://developer.open-douyin.com/docs/resource/zh-CN/mini-game/develop/guide/dev-guide/bytedance-mini-game)与[微信入门](https://developers.weixin.qq.com/minigame/dev/guide/develop/start.html)、[代码包](https://developers.weixin.qq.com/minigame/dev/guide/base-ability/code-package.html)确认三文件结构、纯 JS VM 无 DOM/BOM、上屏 Canvas、触控/生命周期/本地存储接口，以及抖音普通包 20MB（分包主包 4MB）、微信总 30M / 主包 4M 的预算；与 `studio-docs` 一致，无冲突。未大范围抄录文档。
+
+|状态|范围|结论与证据|
+|---|---|---|
+|PASS · 完成且已验证|规则、类型与自动化测试|`pnpm typecheck` 三套严格配置退出 0；`pnpm test` 58/58 通过（原 42 项不变，新增 16 项无浏览器 VM/契约测试）；双端在模拟宿主中按最短解复现 12 关 36/36 邮戳，并与 `core.ts` 逐字节核对存档|
+|PASS · 完成且已验证|三端本地构建与预算|`pnpm build` / `build:web` 39,736 B（3 文件）；`build:douyin` 71,402 B（6 文件）；`build:wechat` 71,481 B（6 文件），均远低于 4MB 保守主包预算；产物无 `window`/`document`、无跨端标记、无远程 URL|
+|PASS · 完成且已验证|工作室本地 QA 与候选|`pnpm qa` 7 条命令退出 0；`pnpm candidate` 生成 `releases/v0.2.0`；`pnpm select 0.2.0` 与 `pnpm status` 校验 `qaSha256` / `buildsSha256` / `manifestSha256` 一致；`releases/history.jsonl` 留痕|
+|PARTIAL · 已实现但未充分验证|原生交互、安全区、音频|竖屏 390×844 与横屏 844×390 含安全区插值的 VM 断言通过；原生听感、真实系统手势边缘、长时运行与设备性能未验|
+|PARTIAL · 工具适配|独立项目接入工作室脚本|工作室 `shared-tools/build/release.mjs` 硬编码 `shared-assets` 复制与固定 9 条 QA 命令，独立项目无法直接运行；本仓提供等价 `tools/qa.mjs` 与 `tools/release.mjs`，保持相同的 `output/qa.json`、`candidate.json`、`sizes.json`、`manifest.json` 与 `select/rollback/status/serve` 契约。待工作室根目录统一支持独立项目后再切回共享脚本|
+|BLOCKED · 需 Owner 授权|双端 IDE 编译、预览、上传与主体合规|缺正式 AppID（微信 `appid: ""`，抖音未设 appid）与账号授权；未操作 IDE、未扫码、未上传。恢复条件：Owner 提供 AppID 并授权导入本地副本、编译与真机验证，另核主体、类目、备案/版号适用性与隐私配置|
+|NOT STARTED · 未执行|双端 Android/iPhone 真机、外部预览、审核、灰度、正式发布与线上监控|本轮止于本地模拟宿主与本地候选，无远端推送、无公网部署|
+
+原生端实现要点：触摸滑动复用 `MIN_DRAG_PX=18` 与 `AXIS_RATIO=1.2`，多指取消；画布按钮覆盖首页、邮册、四向、撤销、重来、暂停、静音、结算与换关确认；`onHide` 暂停并销毁音频，`onShow` 重绘但保持暂停直到点「继续」；`getStorageSync/setStorageSync` 坏档与写入拒绝降级；三枚原创 WAV 由 `tools/make-audio.mjs` 合成，音频能力缺失时静默降级；无外部网络与远程资源。详见 [原生 VM 证据](qa/NATIVE-VALIDATION.md)、[阶段台账](docs/stages.json) 与 [发布台账](docs/RELEASE.md)。

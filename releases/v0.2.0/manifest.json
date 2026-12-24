@@ -1,0 +1,142 @@
+[
+  {
+    "path": "campaign.md",
+    "size": 268,
+    "sha256": "6e6510355b5ebc47074d581ddac2fd32e7e2d52bbf32edeb480e6c5a8a275a15"
+  },
+  {
+    "path": "candidate.json",
+    "size": 381,
+    "sha256": "7fd218c487d5508c33e53544cc2dc9a2ff3b609cf993d7e5c05938f0e84a59c3"
+  },
+  {
+    "path": "CHANGELOG.md",
+    "size": 1961,
+    "sha256": "6bdc51d55f0b4643b87563d3b424278b1bd105fc18d6fd5d332cf730a0251275"
+  },
+  {
+    "path": "douyin/game.js",
+    "size": 46732,
+    "sha256": "c7f6e4a93cb858ecb6fdea94fb5549d203470b4983d6bacb72cad48cdff09a64"
+  },
+  {
+    "path": "douyin/game.json",
+    "size": 38,
+    "sha256": "adfce90c444cdbf96dc51598471759bca31feb5e936833b36847f3570fd4bca0"
+  },
+  {
+    "path": "douyin/project.config.json",
+    "size": 180,
+    "sha256": "eb43088231af5ee70941c23245446b9f2e601566be5fe206540c4fc3fe80be70"
+  },
+  {
+    "path": "douyin/tone-blocked.wav",
+    "size": 3244,
+    "sha256": "e929b98580a3e4c669049ce6d7ed3b556ca332127af868b83be7175d15522a80"
+  },
+  {
+    "path": "douyin/tone-delivery.wav",
+    "size": 9004,
+    "sha256": "6eedd0ec84ae3ddddced5d91a93ad35e35fafc808d158e42717785675bc747a1"
+  },
+  {
+    "path": "douyin/tone-whistle.wav",
+    "size": 12204,
+    "sha256": "c5935ea3dcb5e2b04ad3c21a56f8d84a7edb40ee503fa30d4c7101ef6448abfe"
+  },
+  {
+    "path": "screenshots/complete.png",
+    "size": 47584,
+    "sha256": "38da2fce2b3f9252f993d1674d130d300b8bd310deb329cefb361915b509f175"
+  },
+  {
+    "path": "screenshots/NATIVE-VALIDATION.md",
+    "size": 4669,
+    "sha256": "2e36918c2232e73e5b21be1ca5b8fb18847a37e3168751b5ca7a01cd3e130ee2"
+  },
+  {
+    "path": "screenshots/offline-home.png",
+    "size": 28728,
+    "sha256": "02e98f0c7c268f1a5a1ab6cfc37739a1be6e4f57519966df85ec6678486d21b0"
+  },
+  {
+    "path": "screenshots/ROUTE-VERIFICATION.md",
+    "size": 2623,
+    "sha256": "786a9c0b394f47992756ff277544aff04c0ff0aef380e16273ab7e8473cfd079"
+  },
+  {
+    "path": "screenshots/tide-landscape.png",
+    "size": 49993,
+    "sha256": "b8843ed4261ca688e9a7f1ab2daf426e4ca31d0e68197f3a5b028785f9a6c043"
+  },
+  {
+    "path": "screenshots/tide-voyage.png",
+    "size": 46795,
+    "sha256": "63ec15d23fa47753e5b253323f859aafb64c1b0566a7b86a02a9ebd43a1aad66"
+  },
+  {
+    "path": "screenshots/WEB-VALIDATION.md",
+    "size": 5820,
+    "sha256": "803ee312bf2d2bafa318bd1ce1ecb4b09de58aad90ea14bca3a1b52940a05093"
+  },
+  {
+    "path": "sizes.json",
+    "size": 2629,
+    "sha256": "a0e46c9124f986c5acdf1700b4bdb650ed628b938c1e31e4d6020d6c659d1f85"
+  },
+  {
+    "path": "submission.md",
+    "size": 882,
+    "sha256": "6b0b48dc8b1bf933bb6a8f4cfd18fb72eb469f60f3ffd66a096b55d60d11852d"
+  },
+  {
+    "path": "test-report.json",
+    "size": 24483,
+    "sha256": "bf750301a5887f5591865c9059e86a54fb4e99c7f9f8cbe9c3164e97340b5fd6"
+  },
+  {
+    "path": "web/assets/index-Cs16kasV.css",
+    "size": 6489,
+    "sha256": "3eaa40a733a2005649f4ca35411498f6317a343f6c99ebec46e9446329d3c062"
+  },
+  {
+    "path": "web/assets/index-DwDlJzLt.js",
+    "size": 25490,
+    "sha256": "4296db8ac9ec2c20ac00fcbc3ef3393b108ad2436eee2c0be9f260a8f8494741"
+  },
+  {
+    "path": "web/index.html",
+    "size": 7757,
+    "sha256": "34cb2e59618dd28472ff693661aa039f9b65eaaba96c7c00bb48684b435ede3a"
+  },
+  {
+    "path": "wechat/game.js",
+    "size": 46728,
+    "sha256": "9bcb806d72d78e900c33c1c40468de4e3b537be8d9c3ddbe64190945e01b3636"
+  },
+  {
+    "path": "wechat/game.json",
+    "size": 38,
+    "sha256": "adfce90c444cdbf96dc51598471759bca31feb5e936833b36847f3570fd4bca0"
+  },
+  {
+    "path": "wechat/project.config.json",
+    "size": 263,
+    "sha256": "5fa3f690989fd10e7f3463f8f9b1357155b8591e4f718da7bbb042f916a99749"
+  },
+  {
+    "path": "wechat/tone-blocked.wav",
+    "size": 3244,
+    "sha256": "e929b98580a3e4c669049ce6d7ed3b556ca332127af868b83be7175d15522a80"
+  },
+  {
+    "path": "wechat/tone-delivery.wav",
+    "size": 9004,
+    "sha256": "6eedd0ec84ae3ddddced5d91a93ad35e35fafc808d158e42717785675bc747a1"
+  },
+  {
+    "path": "wechat/tone-whistle.wav",
+    "size": 12204,
+    "sha256": "c5935ea3dcb5e2b04ad3c21a56f8d84a7edb40ee503fa30d4c7101ef6448abfe"
+  }
+]

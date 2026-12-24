@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-24T04:01:01.140Z",
+  "action": "select",
+  "from": null,
+  "version": "0.2.0",
+  "history": [],
+  "binding": {
+    "qaPath": "releases/v0.2.0/bundle/test-report.json",
+    "qaSha256": "bf750301a5887f5591865c9059e86a54fb4e99c7f9f8cbe9c3164e97340b5fd6",
+    "buildsSha256": "a0e46c9124f986c5acdf1700b4bdb650ed628b938c1e31e4d6020d6c659d1f85",
+    "manifestSha256": "8801471ba6df8145d0bd806d0910df75570bbe74121e0eb0b002ae343468f14c"
+  }
+}

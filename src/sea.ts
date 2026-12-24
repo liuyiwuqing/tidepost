@@ -18,6 +18,51 @@ export type SeaController = {
   destroy: () => void
 }
 
+// 最小 2D 上下文与画布契约：Web 的 HTMLCanvasElement 与原生小游戏画布均可满足。
+export type SeaCtx = {
+  fillStyle: string | object
+  strokeStyle: string | object
+  lineWidth: number
+  lineCap: string
+  font: string
+  textAlign: string
+  textBaseline: string
+  setTransform: (a: number, b: number, c: number, d: number, e: number, f: number) => void
+  clearRect: (x: number, y: number, w: number, h: number) => void
+  fillRect: (x: number, y: number, w: number, h: number) => void
+  strokeRect: (x: number, y: number, w: number, h: number) => void
+  beginPath: () => void
+  closePath: () => void
+  moveTo: (x: number, y: number) => void
+  lineTo: (x: number, y: number) => void
+  quadraticCurveTo: (cpx: number, cpy: number, x: number, y: number) => void
+  ellipse: (x: number, y: number, rx: number, ry: number, rot: number, start: number, end: number) => void
+  arc: (x: number, y: number, r: number, start: number, end: number) => void
+  fill: () => void
+  stroke: () => void
+  save: () => void
+  restore: () => void
+  translate: (x: number, y: number) => void
+  setLineDash: (segments: number[]) => void
+  fillText: (text: string, x: number, y: number, maxWidth?: number) => void
+}
+
+export type SeaCanvas = {
+  width: number
+  height: number
+  clientWidth?: number
+  clientHeight?: number
+  getContext: (kind: '2d') => SeaCtx | null
+}
+
+// 原生端传入显式视口；Web 端省略时保持原有 clientWidth/devicePixelRatio 行为。
+export type SeaViewport = {
+  width: () => number
+  height: () => number
+  dpr: () => number
+  observeResize?: boolean
+}
+
 type Box = { x: number, y: number, w: number, h: number, cell: number, cols: number, rows: number }
 
 const PAPER = '#FFF6DF'
@@ -28,19 +73,19 @@ const RED = '#AF382B'
 const YELLOW = '#FFD169'
 const FOAM = '#F4FFFB'
 
-export function createSea(canvas: HTMLCanvasElement): SeaController {
+export function createSea(canvas: SeaCanvas, viewport?: SeaViewport): SeaController {
   const maybeCtx = canvas.getContext('2d')
   if (maybeCtx === null) {
     return { resize: () => {}, render: () => {}, destroy: () => {} }
   }
   const ctx = maybeCtx
-  let observer: ResizeObserver | null = null
+  let observer: { observe: (target: unknown) => void, disconnect: () => void } | null = null
   let last: SeaModel | null = null
   let dpr = 1
 
   function metrics(model: SeaModel): Box {
-    const cssW = canvas.clientWidth || 320
-    const cssH = canvas.clientHeight || 320
+    const cssW = viewport?.width() ?? canvas.clientWidth ?? 320
+    const cssH = viewport?.height() ?? canvas.clientHeight ?? 320
     const cols = model.rows[0]?.length ?? 1
     const rows = model.rows.length
     const pad = Math.max(8, Math.min(cssW, cssH) * 0.06)
@@ -57,10 +102,9 @@ export function createSea(canvas: HTMLCanvasElement): SeaController {
   }
 
   function resize(): void {
-    if (!ctx) return
-    dpr = Math.min(2, Math.max(1, window.devicePixelRatio || 1))
-    const cssW = canvas.clientWidth || 320
-    const cssH = canvas.clientHeight || 320
+    dpr = Math.min(2, Math.max(1, viewport?.dpr() ?? 1))
+    const cssW = viewport?.width() ?? canvas.clientWidth ?? 320
+    const cssH = viewport?.height() ?? canvas.clientHeight ?? 320
     const w = Math.max(1, Math.round(cssW * dpr))
     const h = Math.max(1, Math.round(cssH * dpr))
     if (canvas.width !== w || canvas.height !== h) {
@@ -72,9 +116,8 @@ export function createSea(canvas: HTMLCanvasElement): SeaController {
 
   function render(model: SeaModel | null): void {
     last = model
-    if (!ctx) return
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-    ctx.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight)
+    ctx.clearRect(0, 0, viewport?.width() ?? canvas.clientWidth ?? 320, viewport?.height() ?? canvas.clientHeight ?? 320)
     if (!model || model.rows.length === 0) return
 
     const box = metrics(model)
@@ -451,8 +494,10 @@ export function createSea(canvas: HTMLCanvasElement): SeaController {
     last = null
   }
 
-  if (typeof ResizeObserver !== 'undefined') {
-    observer = new ResizeObserver(() => resize())
+  type ResizeObserverCtor = new (cb: () => void) => { observe: (target: unknown) => void, disconnect: () => void }
+  const observerCtor = (globalThis as { ResizeObserver?: ResizeObserverCtor }).ResizeObserver
+  if (viewport?.observeResize !== false && observerCtor) {
+    observer = new observerCtor(() => resize())
     observer.observe(canvas)
   }
   resize()

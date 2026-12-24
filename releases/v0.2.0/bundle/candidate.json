@@ -1,0 +1,14 @@
+{
+  "name": "tidepost",
+  "version": "0.2.0",
+  "targets": [
+    "web",
+    "douyin",
+    "wechat"
+  ],
+  "qaSha256": "bf750301a5887f5591865c9059e86a54fb4e99c7f9f8cbe9c3164e97340b5fd6",
+  "sources": {
+    "package.json": "4435fde5c47f4e95d624d8c42767acc5fce4930cbb70d8a5dc719aedd79f5daa",
+    "studio.json": "8a5fac6033f6a9187ff475fbfd155df39184cd4bd1c2f7af97d3a47e69e60e70"
+  }
+}

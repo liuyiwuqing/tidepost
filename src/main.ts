@@ -66,7 +66,11 @@ let audio: AudioContext | null = null
 let loopRaf = 0
 let anim = { active: false, from: 0, to: 0, start: 0, duration: ANIM_MS }
 
-const sea: SeaController = createSea(canvas)
+const sea: SeaController = createSea(canvas, {
+  width: () => canvas.clientWidth || 320,
+  height: () => canvas.clientHeight || 320,
+  dpr: () => Math.min(2, Math.max(1, window.devicePixelRatio || 1)),
+})
 
 function reducedMotion(): boolean {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches

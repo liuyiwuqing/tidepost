@@ -1,0 +1,320 @@
+{
+  "at": "2026-12-24T04:00:57.821Z",
+  "version": "0.2.0",
+  "status": "PASS",
+  "scope": "local only",
+  "commands": [
+    {
+      "cmd": "pnpm list --depth=0",
+      "exit": 0,
+      "log": "Legend: production dependency, optional only, dev only\n\ntidepost@0.2.0 /Users/lywq/orca/workspaces/game-001-tidepost/tidepost-release (PRIVATE)\n│\n│   devDependencies:\n├── esbuild@0.28.2\n├── typescript@7.0.2\n└── vite@8.4.3\n\n3 packages\n"
+    },
+    {
+      "cmd": "pnpm typecheck",
+      "exit": 0,
+      "log": "$ tsc -p tsconfig.json && tsc -p tsconfig.core.json && tsc -p tsconfig.native.json\n"
+    },
+    {
+      "cmd": "pnpm test",
+      "exit": 0,
+      "log": "TAP version 13\n# Subtest: start：出生点、剩余浮标、涨潮、空航次、进行中\nok 1 - start：出生点、剩余浮标、涨潮、空航次、进行中\n  ---\n  duration_ms: 1.010125\n  type: 'test'\n  ...\n# Subtest: 首关：向右送浮标归右上角，再向下归港，3 枚\nok 2 - 首关：向右送浮标归右上角，再向下归港，3 枚\n  ---\n  duration_ms: 0.198833\n  type: 'test'\n  ...\n# Subtest: 无位移与非法方向：返回原对象，不消耗航次\nok 3 - 无位移与非法方向：返回原对象，不消耗航次\n  ---\n  duration_ms: 0.100917\n  type: 'test'\n  ...\n# Subtest: 末步优先：第 5 关右左下右右上下真实末步获胜，同前缀末步向左失败\nok 4 - 末步优先：第 5 关右左下右右上下真实末步获胜，同前缀末步向左失败\n  ---\n  duration_ms: 0.162583\n  type: 'test'\n  ...\n# Subtest: 右左右下：4 步过关得 1 枚（超 par 大于 1 步）\nok 5 - 右左右下：4 步过关得 1 枚（超 par 大于 1 步）\n  ---\n  duration_ms: 0.119125\n  type: 'test'\n  ...\n# Subtest: 涨门：涨潮可穿、退潮关闭；穿门后投递并归港\nok 6 - 涨门：涨潮可穿、退潮关闭；穿门后投递并归港\n  ---\n  duration_ms: 0.06275\n  type: 'test'\n  ...\n# Subtest: 退门：退潮可穿并投递；涨潮从右侧被挡回\nok 7 - 退门：退潮可穿并投递；涨潮从右侧被挡回\n  ---\n  duration_ms: 0.103209\n  type: 'test'\n  ...\n# Subtest: undo：初始与胜局返回原对象；其余移除末步并重放\nok 8 - undo：初始与胜局返回原对象；其余移除末步并重放\n  ---\n  duration_ms: 0.162042\n  type: 'test'\n  ...\n# Subtest: stampsFor：0 步 0，par 3，par+1 2，其余 1；非法关抛错\nok 9 - stampsFor：0 步 0，par 3，par+1 2，其余 1；非法关抛错\n  ---\n  duration_ms: 0.397083\n  type: 'test'\n  ...\n# Subtest: unlocked：连续通关的最大可玩下标\nok 10 - unlocked：连续通关的最大可玩下标\n  ---\n  duration_ms: 0.328125\n  type: 'test'\n  ...\n# Subtest: record：进行中/负局存续局，胜局更新最优并清空续局，null 清续局\nok 11 - record：进行中/负局存续局，胜局更新最优并清空续局，null 清续局\n  ---\n  duration_ms: 0.153833\n  type: 'test'\n  ...\n# Subtest: record：锁定关原样返回\nok 12 - record：锁定关原样返回\n  ---\n  duration_ms: 0.043417\n  type: 'test'\n  ...\n# Subtest: encode/decode：正常档往返一致，active 仅存 level 与 moves\nok 13 - encode/decode：正常档往返一致，active 仅存 level 与 moves\n  ---\n  duration_ms: 0.186958\n  type: 'test'\n  ...\n# Subtest: decode：末步恰为 lost 的合法续局完整恢复（成绩、设置、历史、撤销）\nok 14 - decode：末步恰为 lost 的合法续局完整恢复（成绩、设置、历史、撤销）\n  ---\n  duration_ms: 0.112208\n  type: 'test'\n  ...\n# Subtest: decode(null)：默认无损档\nok 15 - decode(null)：默认无损档\n  ---\n  duration_ms: 0.03775\n  type: 'test'\n  ...\n# Subtest: decode 坏档：全部返回默认且 damaged=true，不抛出\nok 16 - decode 坏档：全部返回默认且 damaged=true，不抛出\n  ---\n  duration_ms: 0.360625\n  type: 'test'\n  ...\n# Subtest: 点击：按下与释放同点不产生方向\nok 17 - 点击：按下与释放同点不产生方向\n  ---\n  duration_ms: 0.601917\n  type: 'test'\n  ...\n# Subtest: 阈值：小于 18px 不触发，达到 18px 触发\nok 18 - 阈值：小于 18px 不触发，达到 18px 触发\n  ---\n  duration_ms: 0.074667\n  type: 'test'\n  ...\n# Subtest: 四向：水平与垂直位移各归其位\nok 19 - 四向：水平与垂直位移各归其位\n  ---\n  duration_ms: 0.06075\n  type: 'test'\n  ...\n# Subtest: 斜滑：主轴达到次轴 1.2 倍才生效\nok 20 - 斜滑：主轴达到次轴 1.2 倍才生效\n  ---\n  duration_ms: 0.105625\n  type: 'test'\n  ...\n# Subtest: 斜滑：未达位移阈值时即便满足比例也不触发\nok 21 - 斜滑：未达位移阈值时即便满足比例也不触发\n  ---\n  duration_ms: 0.046958\n  type: 'test'\n  ...\n# Subtest: 斜滑边界：18×15 正好达到 1.2 倍可通过，18×16 未达取消\nok 22 - 斜滑边界：18×15 正好达到 1.2 倍可通过，18×16 未达取消\n  ---\n  duration_ms: 0.045667\n  type: 'test'\n  ...\n# Subtest: 方向键与 WASD 映射四向，未知键返回 null\nok 23 - 方向键与 WASD 映射四向，未知键返回 null\n  ---\n  duration_ms: 0.10675\n  type: 'test'\n  ...\n# Subtest: 重复输入：按键 repeat 为真时忽略\nok 24 - 重复输入：按键 repeat 为真时忽略\n  ---\n  duration_ms: 0.039625\n  type: 'test'\n  ...\n# Subtest: 指针按下与释放产生一个方向，并清空拖拽态\nok 25 - 指针按下与释放产生一个方向，并清空拖拽态\n  ---\n  duration_ms: 0.551792\n  type: 'test'\n  ...\n# Subtest: 取消事件：pointercancel 清除拖拽且不产生方向\nok 26 - 取消事件：pointercancel 清除拖拽且不产生方向\n  ---\n  duration_ms: 0.301917\n  type: 'test'\n  ...\n# Subtest: 多指：第二根手指按下时取消当前拖拽\nok 27 - 多指：第二根手指按下时取消当前拖拽\n  ---\n  duration_ms: 0.101667\n  type: 'test'\n  ...\n# Subtest: 非主指针被忽略，不进入拖拽态\nok 28 - 非主指针被忽略，不进入拖拽态\n  ---\n  duration_ms: 0.045958\n  type: 'test'\n  ...\n# Subtest: 重复输入：重复释放或错误指针释放不触发\nok 29 - 重复输入：重复释放或错误指针释放不触发\n  ---\n  duration_ms: 0.047\n  type: 'test'\n  ...\n# Subtest: 指针路径覆盖点击、阈值与四向\nok 30 - 指针路径覆盖点击、阈值与四向\n  ---\n  duration_ms: 0.135583\n  type: 'test'\n  ...\n# Subtest: douyin：产物自包含、配置与预算合规、与源码编译一致\nok 31 - douyin：产物自包含、配置与预算合规、与源码编译一致\n  ---\n  duration_ms: 1.478459\n  type: 'test'\n  ...\n# Subtest: douyin：首页与海图绘制、安全区内按钮\nok 32 - douyin：首页与海图绘制、安全区内按钮\n  ---\n  duration_ms: 3.445917\n  type: 'test'\n  ...\n# Subtest: douyin：方向按钮、滑动手势与首关三邮戳\nok 33 - douyin：方向按钮、滑动手势与首关三邮戳\n  ---\n  duration_ms: 1.897833\n  type: 'test'\n  ...\n# Subtest: douyin：撤销、重来确认、暂停、静音、邮册与首页\nok 34 - douyin：撤销、重来确认、暂停、静音、邮册与首页\n  ---\n  duration_ms: 1.844792\n  type: 'test'\n  ...\n# Subtest: douyin：失败路径与撤销补救\nok 35 - douyin：失败路径与撤销补救\n  ---\n  duration_ms: 1.404583\n  type: 'test'\n  ...\n# Subtest: douyin：存档恢复、坏档保护与存储拒绝降级\nok 36 - douyin：存档恢复、坏档保护与存储拒绝降级\n  ---\n  duration_ms: 1.99825\n  type: 'test'\n  ...\n# Subtest: douyin：前后台暂停恢复与音频能力降级\nok 37 - douyin：前后台暂停恢复与音频能力降级\n  ---\n  duration_ms: 2.280833\n  type: 'test'\n  ...\n# Subtest: douyin：12 关最短解三端规则一致，36/36 邮戳\nok 38 - douyin：12 关最短解三端规则一致，36/36 邮戳\n  ---\n  duration_ms: 5.667625\n  type: 'test'\n  ...\n# Subtest: wechat：产物自包含、配置与预算合规、与源码编译一致\nok 39 - wechat：产物自包含、配置与预算合规、与源码编译一致\n  ---\n  duration_ms: 0.743875\n  type: 'test'\n  ...\n# Subtest: wechat：首页与海图绘制、安全区内按钮\nok 40 - wechat：首页与海图绘制、安全区内按钮\n  ---\n  duration_ms: 2.929542\n  type: 'test'\n  ...\n# Subtest: wechat：方向按钮、滑动手势与首关三邮戳\nok 41 - wechat：方向按钮、滑动手势与首关三邮戳\n  ---\n  duration_ms: 1.186333\n  type: 'test'\n  ...\n# Subtest: wechat：撤销、重来确认、暂停、静音、邮册与首页\nok 42 - wechat：撤销、重来确认、暂停、静音、邮册与首页\n  ---\n  duration_ms: 1.619708\n  type: 'test'\n  ...\n# Subtest: wechat：失败路径与撤销补救\nok 43 - wechat：失败路径与撤销补救\n  ---\n  duration_ms: 0.923209\n  type: 'test'\n  ...\n# Subtest: wechat：存档恢复、坏档保护与存储拒绝降级\nok 44 - wechat：存档恢复、坏档保护与存储拒绝降级\n  ---\n  duration_ms: 1.6345\n  type: 'test'\n  ...\n# Subtest: wechat：前后台暂停恢复与音频能力降级\nok 45 - wechat：前后台暂停恢复与音频能力降级\n  ---\n  duration_ms: 2.028709\n  type: 'test'\n  ...\n# Subtest: wechat：12 关最短解三端规则一致，36/36 邮戳\nok 46 - wechat：12 关最短解三端规则一致，36/36 邮戳\n  ---\n  duration_ms: 5.068917\n  type: 'test'\n  ...\n# Subtest: 12 张海图结构合法且互不相同\nok 47 - 12 张海图结构合法且互不相同\n  ---\n  duration_ms: 0.749334\n  type: 'test'\n  ...\n# Subtest: 12 关最优解：BFS par 与声明一致，重放可胜且得 3 枚\nok 48 - 12 关最优解：BFS par 与声明一致，重放可胜且得 3 枚\n  ---\n  duration_ms: 1.430875\n  type: 'test'\n  ...\n# Subtest: 反事实禁门：第 5/6/12 关的门为必经\nok 49 - 反事实禁门：第 5/6/12 关的门为必经\n  ---\n  duration_ms: 0.3145\n  type: 'test'\n  ...\n# Subtest: 第 6 关最短解在退潮穿过退门 B\nok 50 - 第 6 关最短解在退潮穿过退门 B\n  ---\n  duration_ms: 0.09775\n  type: 'test'\n  ...\n# Subtest: 终关：含两类门、par>=7、两类门均在最短解上\nok 51 - 终关：含两类门、par>=7、两类门均在最短解上\n  ---\n  duration_ms: 1.525666\n  type: 'test'\n  ...\n# Subtest: 章节方形规格：1-4 为 5x5，5-8 为 5x5/6x6，9-12 为 6x6/7x7\nok 52 - 章节方形规格：1-4 为 5x5，5-8 为 5x5/6x6，9-12 为 6x6/7x7\n  ---\n  duration_ms: 0.082208\n  type: 'test'\n  ...\n# Subtest: 章节门与站：7-8 关用潮门，9-12 关每关两类门且 2-4 站\nok 53 - 章节门与站：7-8 关用潮门，9-12 关每关两类门且 2-4 站\n  ---\n  duration_ms: 0.159125\n  type: 'test'\n  ...\n# Subtest: 中后段挑战：7-11 关 par 约 4-7 且最短解各不相同\nok 54 - 中后段挑战：7-11 关 par 约 4-7 且最短解各不相同\n  ---\n  duration_ms: 0.243125\n  type: 'test'\n  ...\n# Subtest: 至少一条最优解真正穿过灯塔（不含出发格与落点格）且未判胜\nok 55 - 至少一条最优解真正穿过灯塔（不含出发格与落点格）且未判胜\n  ---\n  duration_ms: 0.777125\n  type: 'test'\n  ...\n# Subtest: 真实可达路线：第 10 关停在退门上，门关闭后仍能驶离\nok 56 - 真实可达路线：第 10 关停在退门上，门关闭后仍能驶离\n  ---\n  duration_ms: 0.3555\n  type: 'test'\n  ...\n# Subtest: 真实可达路线：第 9 关一次滑行投递两个信封\nok 57 - 真实可达路线：第 9 关一次滑行投递两个信封\n  ---\n  duration_ms: 0.133167\n  type: 'test'\n  ...\n# Subtest: 邮册成绩：stampsFor 对 par / par+1 / 其他 / 0\nok 58 - 邮册成绩：stampsFor 对 par / par+1 / 其他 / 0\n  ---\n  duration_ms: 0.057916\n  type: 'test'\n  ...\n1..58\n# tests 58\n# suites 0\n# pass 58\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 135.155333\n$ node --experimental-strip-types --test tests/*.test.mjs\n"
+    },
+    {
+      "cmd": "pnpm build:web",
+      "exit": 0,
+      "log": "vite v8.4.3 building client environment for production...\ntransforming...\n✓ 9 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/web/index.html                  7.75 kB │ gzip: 2.29 kB\ndist/web/assets/index-Cs16kasV.css   6.48 kB │ gzip: 2.05 kB\ndist/web/assets/index-DwDlJzLt.js   25.49 kB │ gzip: 9.23 kB\n\n✓ built in 32ms\nweb 39736 bytes 3 files\n$ node tools/build-web.mjs\n"
+    },
+    {
+      "cmd": "pnpm build:douyin",
+      "exit": 0,
+      "log": "douyin 71402 bytes 6 files\n$ node tools/build-native.mjs douyin\n"
+    },
+    {
+      "cmd": "pnpm build:wechat",
+      "exit": 0,
+      "log": "wechat 71481 bytes 6 files\n$ node tools/build-native.mjs wechat\n"
+    },
+    {
+      "cmd": "node --test tests/native.test.mjs",
+      "exit": 0,
+      "log": "TAP version 13\n# Subtest: douyin：产物自包含、配置与预算合规、与源码编译一致\nok 1 - douyin：产物自包含、配置与预算合规、与源码编译一致\n  ---\n  duration_ms: 1.220417\n  type: 'test'\n  ...\n# Subtest: douyin：首页与海图绘制、安全区内按钮\nok 2 - douyin：首页与海图绘制、安全区内按钮\n  ---\n  duration_ms: 3.488542\n  type: 'test'\n  ...\n# Subtest: douyin：方向按钮、滑动手势与首关三邮戳\nok 3 - douyin：方向按钮、滑动手势与首关三邮戳\n  ---\n  duration_ms: 1.888792\n  type: 'test'\n  ...\n# Subtest: douyin：撤销、重来确认、暂停、静音、邮册与首页\nok 4 - douyin：撤销、重来确认、暂停、静音、邮册与首页\n  ---\n  duration_ms: 1.856375\n  type: 'test'\n  ...\n# Subtest: douyin：失败路径与撤销补救\nok 5 - douyin：失败路径与撤销补救\n  ---\n  duration_ms: 1.530334\n  type: 'test'\n  ...\n# Subtest: douyin：存档恢复、坏档保护与存储拒绝降级\nok 6 - douyin：存档恢复、坏档保护与存储拒绝降级\n  ---\n  duration_ms: 2.088292\n  type: 'test'\n  ...\n# Subtest: douyin：前后台暂停恢复与音频能力降级\nok 7 - douyin：前后台暂停恢复与音频能力降级\n  ---\n  duration_ms: 2.229958\n  type: 'test'\n  ...\n# Subtest: douyin：12 关最短解三端规则一致，36/36 邮戳\nok 8 - douyin：12 关最短解三端规则一致，36/36 邮戳\n  ---\n  duration_ms: 5.715959\n  type: 'test'\n  ...\n# Subtest: wechat：产物自包含、配置与预算合规、与源码编译一致\nok 9 - wechat：产物自包含、配置与预算合规、与源码编译一致\n  ---\n  duration_ms: 0.755292\n  type: 'test'\n  ...\n# Subtest: wechat：首页与海图绘制、安全区内按钮\nok 10 - wechat：首页与海图绘制、安全区内按钮\n  ---\n  duration_ms: 2.960708\n  type: 'test'\n  ...\n# Subtest: wechat：方向按钮、滑动手势与首关三邮戳\nok 11 - wechat：方向按钮、滑动手势与首关三邮戳\n  ---\n  duration_ms: 1.242583\n  type: 'test'\n  ...\n# Subtest: wechat：撤销、重来确认、暂停、静音、邮册与首页\nok 12 - wechat：撤销、重来确认、暂停、静音、邮册与首页\n  ---\n  duration_ms: 1.64175\n  type: 'test'\n  ...\n# Subtest: wechat：失败路径与撤销补救\nok 13 - wechat：失败路径与撤销补救\n  ---\n  duration_ms: 0.909583\n  type: 'test'\n  ...\n# Subtest: wechat：存档恢复、坏档保护与存储拒绝降级\nok 14 - wechat：存档恢复、坏档保护与存储拒绝降级\n  ---\n  duration_ms: 1.628916\n  type: 'test'\n  ...\n# Subtest: wechat：前后台暂停恢复与音频能力降级\nok 15 - wechat：前后台暂停恢复与音频能力降级\n  ---\n  duration_ms: 2.015583\n  type: 'test'\n  ...\n# Subtest: wechat：12 关最短解三端规则一致，36/36 邮戳\nok 16 - wechat：12 关最短解三端规则一致，36/36 邮戳\n  ---\n  duration_ms: 5.550458\n  type: 'test'\n  ...\n1..16\n# tests 16\n# suites 0\n# pass 16\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 125.437917\n"
+    }
+  ],
+  "builds": {
+    "web": {
+      "target": "web",
+      "size": 39736,
+      "files": [
+        {
+          "path": "assets/index-Cs16kasV.css",
+          "size": 6489,
+          "sha256": "3eaa40a733a2005649f4ca35411498f6317a343f6c99ebec46e9446329d3c062"
+        },
+        {
+          "path": "assets/index-DwDlJzLt.js",
+          "size": 25490,
+          "sha256": "4296db8ac9ec2c20ac00fcbc3ef3393b108ad2436eee2c0be9f260a8f8494741"
+        },
+        {
+          "path": "index.html",
+          "size": 7757,
+          "sha256": "34cb2e59618dd28472ff693661aa039f9b65eaaba96c7c00bb48684b435ede3a"
+        }
+      ]
+    },
+    "douyin": {
+      "target": "douyin",
+      "size": 71402,
+      "files": [
+        {
+          "path": "game.js",
+          "size": 46732,
+          "sha256": "c7f6e4a93cb858ecb6fdea94fb5549d203470b4983d6bacb72cad48cdff09a64"
+        },
+        {
+          "path": "game.json",
+          "size": 38,
+          "sha256": "adfce90c444cdbf96dc51598471759bca31feb5e936833b36847f3570fd4bca0"
+        },
+        {
+          "path": "project.config.json",
+          "size": 180,
+          "sha256": "eb43088231af5ee70941c23245446b9f2e601566be5fe206540c4fc3fe80be70"
+        },
+        {
+          "path": "tone-blocked.wav",
+          "size": 3244,
+          "sha256": "e929b98580a3e4c669049ce6d7ed3b556ca332127af868b83be7175d15522a80"
+        },
+        {
+          "path": "tone-delivery.wav",
+          "size": 9004,
+          "sha256": "6eedd0ec84ae3ddddced5d91a93ad35e35fafc808d158e42717785675bc747a1"
+        },
+        {
+          "path": "tone-whistle.wav",
+          "size": 12204,
+          "sha256": "c5935ea3dcb5e2b04ad3c21a56f8d84a7edb40ee503fa30d4c7101ef6448abfe"
+        }
+      ]
+    },
+    "wechat": {
+      "target": "wechat",
+      "size": 71481,
+      "files": [
+        {
+          "path": "game.js",
+          "size": 46728,
+          "sha256": "9bcb806d72d78e900c33c1c40468de4e3b537be8d9c3ddbe64190945e01b3636"
+        },
+        {
+          "path": "game.json",
+          "size": 38,
+          "sha256": "adfce90c444cdbf96dc51598471759bca31feb5e936833b36847f3570fd4bca0"
+        },
+        {
+          "path": "project.config.json",
+          "size": 263,
+          "sha256": "5fa3f690989fd10e7f3463f8f9b1357155b8591e4f718da7bbb042f916a99749"
+        },
+        {
+          "path": "tone-blocked.wav",
+          "size": 3244,
+          "sha256": "e929b98580a3e4c669049ce6d7ed3b556ca332127af868b83be7175d15522a80"
+        },
+        {
+          "path": "tone-delivery.wav",
+          "size": 9004,
+          "sha256": "6eedd0ec84ae3ddddced5d91a93ad35e35fafc808d158e42717785675bc747a1"
+        },
+        {
+          "path": "tone-whistle.wav",
+          "size": 12204,
+          "sha256": "c5935ea3dcb5e2b04ad3c21a56f8d84a7edb40ee503fa30d4c7101ef6448abfe"
+        }
+      ]
+    }
+  },
+  "sources": [
+    {
+      "path": "src/core.ts",
+      "size": 7936,
+      "sha256": "8b9d21ac212557fac634a7986d4b0bb0409c62ffd0d028eb4338a4f97dc6ae79"
+    },
+    {
+      "path": "src/input.ts",
+      "size": 2591,
+      "sha256": "c8f96350b9da849eb41f271ab2a2f857668e84f73842f4ae0bb22e867a8ff881"
+    },
+    {
+      "path": "src/levels.ts",
+      "size": 1938,
+      "sha256": "0dc405ed791373c714f99ed7df20c06ccf4a2b9b37ee08bd060d8f123e8644a9"
+    },
+    {
+      "path": "src/main.ts",
+      "size": 22794,
+      "sha256": "256ad14624339dc48e156370bba0769e5aea114e73a8b16a02ae1bde89966030"
+    },
+    {
+      "path": "src/native-runtime.ts",
+      "size": 23825,
+      "sha256": "d41d48d0d8a49b800fe304379a0bb8588f4bed75fda42b493e0400c41fed8819"
+    },
+    {
+      "path": "src/README.md",
+      "size": 205,
+      "sha256": "8a0db0ee88e64221f90571911a811e50958ed125b71e02a76bad084562be7e5a"
+    },
+    {
+      "path": "src/sea.ts",
+      "size": 16199,
+      "sha256": "5730ec95fbcfb51990b060de5f6a7e9b21f0b579fb09a0ccd4a8a68ca1e7c2a7"
+    },
+    {
+      "path": "src/style.css",
+      "size": 8500,
+      "sha256": "c810bf3599a543d32970cb13b72ccbbddeca55aa6d003abcdbc44ece8fe5ccdb"
+    },
+    {
+      "path": "native/douyin/game.json",
+      "size": 38,
+      "sha256": "adfce90c444cdbf96dc51598471759bca31feb5e936833b36847f3570fd4bca0"
+    },
+    {
+      "path": "native/douyin/project.config.json",
+      "size": 180,
+      "sha256": "eb43088231af5ee70941c23245446b9f2e601566be5fe206540c4fc3fe80be70"
+    },
+    {
+      "path": "native/douyin.game.ts",
+      "size": 558,
+      "sha256": "5fa86780e55c306379cbf73b17669542b60b0083aaadcc17a034dfb083a473b6"
+    },
+    {
+      "path": "native/wechat/game.json",
+      "size": 38,
+      "sha256": "adfce90c444cdbf96dc51598471759bca31feb5e936833b36847f3570fd4bca0"
+    },
+    {
+      "path": "native/wechat/project.config.json",
+      "size": 263,
+      "sha256": "5fa3f690989fd10e7f3463f8f9b1357155b8591e4f718da7bbb042f916a99749"
+    },
+    {
+      "path": "native/wechat.game.ts",
+      "size": 550,
+      "sha256": "44b243410da1fba598b04d964f61c08a00ddd1392e8a8009cb9729a77d73b4d5"
+    },
+    {
+      "path": "tools/build-native.mjs",
+      "size": 1878,
+      "sha256": "23967c5efa79e13a766e38325ea9bf860f7132c2516d5bb3b0d4bce5cf565193"
+    },
+    {
+      "path": "tools/build-web.mjs",
+      "size": 736,
+      "sha256": "b26589f375740445c9682d87c21d71f4cb457c3c9a9db15d8bdeb5d534581a7f"
+    },
+    {
+      "path": "tools/files.mjs",
+      "size": 1121,
+      "sha256": "7f49f2b1abf2f2c745d7176e962fff40e5199e4e964725c7f516490e53353811"
+    },
+    {
+      "path": "tools/make-audio.mjs",
+      "size": 1473,
+      "sha256": "8839d623199dad78a5db502192d993c65ea1de658b56fbe722716290284361d3"
+    },
+    {
+      "path": "tools/qa.mjs",
+      "size": 1929,
+      "sha256": "f4db457e408b14b3bf50a8eb268b871d7de135d8a8d80e4fecb5eece69640e30"
+    },
+    {
+      "path": "tools/release.mjs",
+      "size": 9296,
+      "sha256": "999ea56300b8e4f2d6304dd17414fd3a8d21e3b8b7b8e711c19e0592900904e5"
+    },
+    {
+      "path": "native-assets/tone-blocked.wav",
+      "size": 3244,
+      "sha256": "e929b98580a3e4c669049ce6d7ed3b556ca332127af868b83be7175d15522a80"
+    },
+    {
+      "path": "native-assets/tone-delivery.wav",
+      "size": 9004,
+      "sha256": "6eedd0ec84ae3ddddced5d91a93ad35e35fafc808d158e42717785675bc747a1"
+    },
+    {
+      "path": "native-assets/tone-whistle.wav",
+      "size": 12204,
+      "sha256": "c5935ea3dcb5e2b04ad3c21a56f8d84a7edb40ee503fa30d4c7101ef6448abfe"
+    },
+    {
+      "path": "package.json",
+      "sha256": "4435fde5c47f4e95d624d8c42767acc5fce4930cbb70d8a5dc719aedd79f5daa"
+    },
+    {
+      "path": "pnpm-lock.yaml",
+      "sha256": "a9bae992d74d5ed5b7659798de2aedcea7eda4e9013b1d3f8ade6299e98cb245"
+    },
+    {
+      "path": "studio.json",
+      "sha256": "8a5fac6033f6a9187ff475fbfd155df39184cd4bd1c2f7af97d3a47e69e60e70"
+    },
+    {
+      "path": "tsconfig.json",
+      "sha256": "b2f1cca99bf7810dbaba387abb09345314b14aa650db88b71d7ebad5cb0f58ad"
+    },
+    {
+      "path": "tsconfig.core.json",
+      "sha256": "30077605c94476e645492d6ecf0200300f8ce1a57d9f90f9788cbeb5b6bac051"
+    },
+    {
+      "path": "tsconfig.native.json",
+      "sha256": "abe45c087ceeb7ed657db7ee767515257631f1715ecbc3a12ee5648de7953922"
+    },
+    {
+      "path": "vite.config.mjs",
+      "sha256": "6232da8dcc257596446745a8e894832ffb59fd275b781cd0e0669a76a531ba3b"
+    }
+  ],
+  "screenshots": [
+    {
+      "path": "complete.png",
+      "size": 47584,
+      "sha256": "38da2fce2b3f9252f993d1674d130d300b8bd310deb329cefb361915b509f175"
+    },
+    {
+      "path": "NATIVE-VALIDATION.md",
+      "size": 4669,
+      "sha256": "2e36918c2232e73e5b21be1ca5b8fb18847a37e3168751b5ca7a01cd3e130ee2"
+    },
+    {
+      "path": "offline-home.png",
+      "size": 28728,
+      "sha256": "02e98f0c7c268f1a5a1ab6cfc37739a1be6e4f57519966df85ec6678486d21b0"
+    },
+    {
+      "path": "ROUTE-VERIFICATION.md",
+      "size": 2623,
+      "sha256": "786a9c0b394f47992756ff277544aff04c0ff0aef380e16273ab7e8473cfd079"
+    },
+    {
+      "path": "tide-landscape.png",
+      "size": 49993,
+      "sha256": "b8843ed4261ca688e9a7f1ab2daf426e4ca31d0e68197f3a5b028785f9a6c043"
+    },
+    {
+      "path": "tide-voyage.png",
+      "size": 46795,
+      "sha256": "63ec15d23fa47753e5b253323f859aafb64c1b0566a7b86a02a9ebd43a1aad66"
+    },
+    {
+      "path": "WEB-VALIDATION.md",
+      "size": 5820,
+      "sha256": "803ee312bf2d2bafa318bd1ce1ecb4b09de58aad90ea14bca3a1b52940a05093"
+    }
+  ]
+}

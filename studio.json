@@ -1,0 +1,8 @@
+{
+  "idea": "潮汐邮局 Tidepost：短局航海解谜，一 Web 玩法自动导出抖音/微信原生包的工作室样板",
+  "targets": [
+    "web",
+    "douyin",
+    "wechat"
+  ]
+}

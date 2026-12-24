@@ -1,0 +1,95 @@
+{
+  "web": {
+    "target": "web",
+    "size": 39736,
+    "files": [
+      {
+        "path": "assets/index-Cs16kasV.css",
+        "size": 6489,
+        "sha256": "3eaa40a733a2005649f4ca35411498f6317a343f6c99ebec46e9446329d3c062"
+      },
+      {
+        "path": "assets/index-DwDlJzLt.js",
+        "size": 25490,
+        "sha256": "4296db8ac9ec2c20ac00fcbc3ef3393b108ad2436eee2c0be9f260a8f8494741"
+      },
+      {
+        "path": "index.html",
+        "size": 7757,
+        "sha256": "34cb2e59618dd28472ff693661aa039f9b65eaaba96c7c00bb48684b435ede3a"
+      }
+    ]
+  },
+  "douyin": {
+    "target": "douyin",
+    "size": 71402,
+    "files": [
+      {
+        "path": "game.js",
+        "size": 46732,
+        "sha256": "c7f6e4a93cb858ecb6fdea94fb5549d203470b4983d6bacb72cad48cdff09a64"
+      },
+      {
+        "path": "game.json",
+        "size": 38,
+        "sha256": "adfce90c444cdbf96dc51598471759bca31feb5e936833b36847f3570fd4bca0"
+      },
+      {
+        "path": "project.config.json",
+        "size": 180,
+        "sha256": "eb43088231af5ee70941c23245446b9f2e601566be5fe206540c4fc3fe80be70"
+      },
+      {
+        "path": "tone-blocked.wav",
+        "size": 3244,
+        "sha256": "e929b98580a3e4c669049ce6d7ed3b556ca332127af868b83be7175d15522a80"
+      },
+      {
+        "path": "tone-delivery.wav",
+        "size": 9004,
+        "sha256": "6eedd0ec84ae3ddddced5d91a93ad35e35fafc808d158e42717785675bc747a1"
+      },
+      {
+        "path": "tone-whistle.wav",
+        "size": 12204,
+        "sha256": "c5935ea3dcb5e2b04ad3c21a56f8d84a7edb40ee503fa30d4c7101ef6448abfe"
+      }
+    ]
+  },
+  "wechat": {
+    "target": "wechat",
+    "size": 71481,
+    "files": [
+      {
+        "path": "game.js",
+        "size": 46728,
+        "sha256": "9bcb806d72d78e900c33c1c40468de4e3b537be8d9c3ddbe64190945e01b3636"
+      },
+      {
+        "path": "game.json",
+        "size": 38,
+        "sha256": "adfce90c444cdbf96dc51598471759bca31feb5e936833b36847f3570fd4bca0"
+      },
+      {
+        "path": "project.config.json",
+        "size": 263,
+        "sha256": "5fa3f690989fd10e7f3463f8f9b1357155b8591e4f718da7bbb042f916a99749"
+      },
+      {
+        "path": "tone-blocked.wav",
+        "size": 3244,
+        "sha256": "e929b98580a3e4c669049ce6d7ed3b556ca332127af868b83be7175d15522a80"
+      },
+      {
+        "path": "tone-delivery.wav",
+        "size": 9004,
+        "sha256": "6eedd0ec84ae3ddddced5d91a93ad35e35fafc808d158e42717785675bc747a1"
+      },
+      {
+        "path": "tone-whistle.wav",
+        "size": 12204,
+        "sha256": "c5935ea3dcb5e2b04ad3c21a56f8d84a7edb40ee503fa30d4c7101ef6448abfe"
+      }
+    ]
+  }
+}

@@ -1,5 +1,14 @@
 # 版本变更
 
+## 0.2.0 · 2026-12-24 · 三端原生适配与工作室流水线
+
+- 保持 `src/core.ts`、`src/levels.ts`、`src/input.ts` 与存档键 `tidepost.v1` 不变；`src/sea.ts` 增加结构化视口参数，Web 行为不变，原生端复用同一绘制。
+- 新增平台中立的 `src/native-runtime.ts` 与独立入口 `native/douyin.game.ts`、`native/wechat.game.ts`：安全区画布按钮、触摸滑动、撤销/重来/暂停/邮册/结算、前后台生命周期、`get/setStorageSync`、原创合成音效能力降级、无外部网络。
+- 新增 `pnpm build:web`、`pnpm build:douyin`、`pnpm build:wechat` 与三端自包含产物；抖音 71,402 B、微信 71,481 B，均低于 4MB 主包预算。
+- 新增 `tests/native.test.mjs` 16 项无浏览器 VM/契约测试，总计 58/58 通过；双端均以最短解复现 12 关 36/36 邮戳并与纯规则存档逐字节一致。
+- 新增 `studio.json`、`docs/stages.json`、`tools/qa.mjs`、`tools/release.mjs`，跑通 `pnpm qa`、`pnpm candidate`、`pnpm select 0.2.0`、`pnpm status`，生成 `releases/v0.2.0` 本地候选（未上传、未推送、未打标签）。
+- 双端 IDE 编译、真机与平台上传未执行，等待 Owner 提供正式 AppID 与授权；详见 [0.2.0 验收报告](PROJECT-ACCEPTANCE-REPORT.md)。
+
 ## 0.1.0 · 2026-12-15 · 本地 Web MVP
 
 - 确认《潮汐邮局》首版三章海图、航次换潮、最短解邮戳与本地恢复。
