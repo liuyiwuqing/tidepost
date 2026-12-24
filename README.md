@@ -12,7 +12,7 @@
 ## 三端与版本
 
 - **0.1.0 本地 Web MVP**：[项目验收报告](PROJECT-ACCEPTANCE-REPORT.md)、[浏览器证据](qa/WEB-VALIDATION.md)、随附离线单文件 `Tidepost-0.1.0.html`。Web 行为与存档契约 `tidepost.v1` 保持不变。
-- **0.2.0 三端与工作室流水线**：保留 `src/core.ts` / `src/levels.ts` 纯规则，新增共享原生运行时 `src/native-runtime.ts` 与抖音/微信独立入口，从同一份源码导出 `dist/web`、`dist/douyin`、`dist/wechat`。本地自动化与构建 PASS；双端 IDE 编译与首关模拟器归港已用测试标识实测 PASS（[IDE 证据](qa/IDE-VALIDATION.md)，原生海图绘制偏移缺陷另记），正式 AppID、真机与上传仍待 Owner。
+- **0.2.0 三端与工作室流水线**：保留 `src/core.ts` / `src/levels.ts` 纯规则，新增共享原生运行时 `src/native-runtime.ts` 与抖音/微信独立入口，从同一份源码导出 `dist/web`、`dist/douyin`、`dist/wechat`。本地自动化 62/62（含原生 VM/回归 20 项）与三端构建 PASS；双端 IDE 编译与首关模拟器归港已用测试标识实测 PASS，原生海图绘制偏移/透明清屏与微信首次无档误提示已修复并复测（[IDE 证据](qa/IDE-VALIDATION.md)），正式 AppID、真机与上传仍待 Owner。
 
 ## 从源码运行
 
@@ -42,9 +42,9 @@ pnpm status          # 重新校验当前指针指向的归档
 pnpm serve           # 仅本机提供候选 Web 目录
 ```
 
-`dist/douyin` 与 `dist/wechat` 均为自包含目录，可直接导入对应开发者工具的**可写副本**：抖音 71,402 B、微信 71,481 B（各 6 文件，远低于 4MB 主包保守预算）。两端 `project.config.json` 均未设置正式 AppID（微信 `appid: ""`），等待 Owner 提供正式 AppID；2026-12-24 已仅在忽略副本中写入 `testAppId` / 工作室小游戏测试号完成双端 IDE 编译与首关「向右→向下」归港（[IDE 实测](qa/IDE-VALIDATION.md)），未上传，正式 AppID 与真机仍待办。原生端无外部网络与远程资源，所有图形为原创 Canvas 矢量绘制，音效由 `tools/make-audio.mjs` 本地合成。
+`dist/douyin` 与 `dist/wechat` 均为自包含目录，可直接导入对应开发者工具的**可写副本**：抖音 72,719 B、微信 72,798 B（各 6 文件，远低于 4MB 主包保守预算）；Web 39,894 B（3 文件）。两端 `project.config.json` 均未设置正式 AppID（微信 `appid: ""`），等待 Owner 提供正式 AppID；2026-12-24 已仅在忽略副本中写入 `testAppId` / 工作室小游戏测试号完成双端 IDE 编译与首关「向右→向下」归港；原生海图绘制偏移/透明清屏与微信首次无档误提示已修复，新增 VM 回归测试并在双端 IDE 重新编译、复测首关与更新截图（[IDE 实测](qa/IDE-VALIDATION.md)），未上传，正式 AppID 与真机仍待办。原生端无外部网络与远程资源，所有图形为原创 Canvas 矢量绘制，音效由 `tools/make-audio.mjs` 本地合成。
 
-原生操作：触摸滑动或屏幕方向键移动，底部按钮提供撤销、重来、暂停、声音开关，弹层与邮册同样使用画布按钮；安全区通过 `safeArea` 适配；`onHide` 暂停并销毁音频，`onShow` 重绘但保持暂停直到点「继续」，不自动恢复操作。存档键仍为 `tidepost.v1`，使用 `getStorageSync` / `setStorageSync`，坏档与存储拒绝均降级不抛错。
+原生操作：触摸滑动或屏幕方向键移动，底部按钮提供撤销、重来、暂停、声音开关，弹层与邮册同样使用画布按钮；安全区通过 `safeArea` 适配；`onHide` 暂停并销毁音频，`onShow` 重绘但保持暂停直到点「继续」，不自动恢复操作。存档键仍为 `tidepost.v1`，使用 `getStorageSync` / `setStorageSync`；首次无存档（含微信缺键返回空串）按新玩家处理，不误报坏档，真实坏档与存储拒绝均降级不抛错。
 
 ## 维护
 

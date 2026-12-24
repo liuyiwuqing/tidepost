@@ -73,7 +73,7 @@ export type NativeHost<T> = {
   onShow?: (fn: () => void) => void
   onHide?: (fn: () => void) => void
   onError?: (fn: (e: unknown) => void) => void
-  getStorageSync: (key: string) => string
+  getStorageSync: (key: string) => string | null | undefined
   setStorageSync: (key: string, value: string) => void
 }
 
@@ -127,16 +127,35 @@ function adaptContext(raw: RawCtx): SeaCtx {
     }
   }
   if (!raw.setTransform) {
-    let lastScale = 1
+    let sx = 1
+    let sy = 1
+    let tx = 0
+    let ty = 0
+    const stack: [number, number, number, number][] = []
+    const rawSave = raw.save
+    const rawRestore = raw.restore
+    raw.save = () => {
+      stack.push([sx, sy, tx, ty])
+      rawSave()
+    }
+    raw.restore = () => {
+      rawRestore()
+      const prev = stack.pop()
+      if (prev) [sx, sy, tx, ty] = prev
+    }
     raw.setTransform = (a, _b, _c, d, e, f) => {
       if (raw.resetTransform) {
         raw.resetTransform()
         raw.scale?.(a, d)
         raw.translate(e / a, f / d)
       } else if (raw.scale) {
-        raw.scale(a / lastScale, d / lastScale)
+        raw.translate((e - tx) / sx, (f - ty) / sy)
+        raw.scale(a / sx, d / sy)
       }
-      lastScale = a
+      sx = a
+      sy = d
+      tx = e
+      ty = f
     }
   }
   return raw as SeaCtx
@@ -206,6 +225,9 @@ export function mount<T>(host: NativeHost<T>, info: HostInfo, point: (raw: T) =>
     width: () => L.boardW,
     height: () => L.boardH,
     dpr: () => L.dpr,
+    offsetX: () => L.boardLeft,
+    offsetY: () => L.boardTop,
+    background: () => DEEP,
     observeResize: false,
   })
 
@@ -221,7 +243,9 @@ export function mount<T>(host: NativeHost<T>, info: HostInfo, point: (raw: T) =>
 
   function load(): void {
     try {
-      const decoded = decode(host.getStorageSync(STORAGE_KEY))
+      // 首次无存档时微信返回空串、测试宿主可能返回 null/undefined，均按新玩家处理，不判坏档。
+      const stored = host.getStorageSync(STORAGE_KEY)
+      const decoded = decode(stored ? stored : null)
       save = decoded.save
       if (decoded.damaged) warning = '存档损坏，已恢复为初始进度'
     } catch {
@@ -458,10 +482,6 @@ export function mount<T>(host: NativeHost<T>, info: HostInfo, point: (raw: T) =>
     ctx.font = '13px system-ui, sans-serif'
     ctx.fillText(`${level.name} · 已送 ${total - s.remaining.length}/${total} · 余 ${Math.max(0, level.limit - s.moves.length)} 航次 · ${tideText(s)}`, L.left + L.pad, L.top + 40)
 
-    ctx.fillStyle = INK
-    ctx.strokeStyle = 'rgba(18,56,74,0.5)'
-    ctx.lineWidth = 1.5
-    ctx.strokeRect(L.boardLeft, L.boardTop, L.boardW, L.boardH)
     sea.render({
       rows: level.rows,
       boat: s.boat,
@@ -472,6 +492,13 @@ export function mount<T>(host: NativeHost<T>, info: HostInfo, point: (raw: T) =>
       shake: false,
       reducedMotion: true,
     })
+
+    // 海图只清屏并绘制自己的视口；恢复宿主坐标系后补画棋盘外框与其余界面。
+    ctx.setTransform(L.dpr, 0, 0, L.dpr, 0, 0)
+    ctx.fillStyle = INK
+    ctx.strokeStyle = 'rgba(18,56,74,0.5)'
+    ctx.lineWidth = 1.5
+    ctx.strokeRect(L.boardLeft, L.boardTop, L.boardW, L.boardH)
 
     ctx.textAlign = 'center'
     ctx.fillStyle = INK

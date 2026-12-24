@@ -7,6 +7,7 @@ import { levels, start, move, record, encode, decode, stampsFor } from '../src/c
 
 const TARGETS = ['douyin', 'wechat']
 const DIRS = ['up', 'right', 'down', 'left']
+const near = (a, b, eps = 1e-6) => Math.abs(a - b) <= eps
 
 async function bundle(target) {
   const result = await build({
@@ -32,29 +33,71 @@ function hostFactory(target, options = {}) {
     pixelRatio: 2,
     safeArea: { left: 0, right: 390, top: 47, bottom: 844 - 34 },
   }
-  const saved = new Map(options.storage ? [['tidepost.v1', options.storage]] : [])
+  const saved = new Map(options.storage !== undefined ? [['tidepost.v1', options.storage]] : [])
   const events = {}
   const labels = new Map()
   const rects = []
   const strokes = []
+  const ops = []
   const calls = { fill: 0, stroke: 0, text: 0, arc: 0, ellipse: 0, dash: 0, transform: 0 }
+  let matrix = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }
+  const matrixStack = []
+  const record = (kind, data = {}) => {
+    const entry = { kind, ...data, m: { ...matrix } }
+    ops.push(entry)
+    return entry
+  }
   const ctx = {
     fillStyle: '#000', strokeStyle: '#000', lineWidth: 1, font: '', textAlign: 'left', textBaseline: 'alphabetic',
-    setTransform(a, b, c, d, e, f) { calls.transform++; Object.assign(this, { a, b, c, d, e, f }) },
-    clearRect() {},
+    setTransform(a, b, c, d, e, f) {
+      calls.transform++
+      matrix = { a, b, c, d, e, f }
+      Object.assign(this, matrix)
+    },
+    resetTransform() {
+      calls.transform++
+      matrix = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }
+      Object.assign(this, matrix)
+    },
+    clearRect(x, y, w, h) { record('clearRect', { x, y, w, h }) },
     fillRect(x, y, w, h) {
       calls.fill++
+      const entry = record('fillRect', { x, y, w, h, style: this.fillStyle })
       if (x === 0 && y === 0 && w >= info.windowWidth && h >= info.windowHeight) {
-        labels.clear(); rects.length = 0; strokes.length = 0
+        labels.clear(); rects.length = 0; strokes.length = 0; ops.length = 0; ops.push(entry)
       } else rects.push({ x, y, w, h })
     },
-    strokeRect(x, y, w, h) { strokes.push({ x, y, w, h }) },
+    strokeRect(x, y, w, h) {
+      strokes.push({ x, y, w, h })
+      record('strokeRect', { x, y, w, h, style: this.strokeStyle, lineWidth: this.lineWidth })
+    },
     beginPath() {}, closePath() {}, moveTo() {}, lineTo() {}, quadraticCurveTo() {},
     arc() { calls.arc++ },
     ellipse() { calls.ellipse++ },
-    fill() {}, stroke() { calls.stroke++ }, save() {}, restore() {}, translate() {}, rotate() {}, scale() {},
+    fill() {}, stroke() { calls.stroke++ },
+    save() { matrixStack.push({ ...matrix }) },
+    restore() { matrix = matrixStack.pop() ?? { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 } },
+    translate(x, y) {
+      matrix = { ...matrix, e: matrix.a * x + matrix.c * y + matrix.e, f: matrix.b * x + matrix.d * y + matrix.f }
+    },
+    rotate(angle) {
+      if (!angle) return
+      const cos = Math.cos(angle), sin = Math.sin(angle)
+      matrix = {
+        a: matrix.a * cos + matrix.c * sin, b: matrix.b * cos + matrix.d * sin,
+        c: -matrix.a * sin + matrix.c * cos, d: -matrix.b * sin + matrix.d * cos,
+        e: matrix.e, f: matrix.f,
+      }
+    },
+    scale(x, y) {
+      matrix = { a: matrix.a * x, b: matrix.b * x, c: matrix.c * y, d: matrix.d * y, e: matrix.e, f: matrix.f }
+    },
     setLineDash() { calls.dash++ },
-    fillText(text, x, y) { calls.text++; labels.set(text, { x, y }) },
+    fillText(text, x, y) {
+      calls.text++
+      labels.set(text, { x, y })
+      record('fillText', { text, x, y })
+    },
   }
   const canvas = { width: 0, height: 0, getContext: () => (options.noCtx ? null : ctx) }
   const audio = {
@@ -88,7 +131,22 @@ function hostFactory(target, options = {}) {
     ? { screenX: x, screenY: y, identifier }
     : { clientX: x, clientY: y, identifier }
   const api = {
-    info, saved, events, labels, rects, strokes, calls, canvas, audio,
+    info, saved, events, labels, rects, strokes, ops, calls, canvas, audio,
+    deviceRect(entry) {
+      const { a, b, c, d, e, f } = entry.m
+      const points = [
+        [entry.x, entry.y],
+        [entry.x + entry.w, entry.y],
+        [entry.x, entry.y + entry.h],
+        [entry.x + entry.w, entry.y + entry.h],
+      ].map(([x, y]) => ({ x: a * x + c * y + e, y: b * x + d * y + f }))
+      const xs = points.map((p) => p.x), ys = points.map((p) => p.y)
+      return { x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) }
+    },
+    devicePoint(entry) {
+      const { a, b, c, d, e, f } = entry.m
+      return { x: a * entry.x + c * entry.y + e, y: b * entry.x + d * entry.y + f }
+    },
     state: () => (saved.has('tidepost.v1') ? decode(saved.get('tidepost.v1')).save : decode(null).save),
     raw: () => saved.get('tidepost.v1'),
     point,
@@ -113,7 +171,9 @@ function hostFactory(target, options = {}) {
       events.end({ changedTouches: [point(x2, y2, identifier)] })
     },
     board() {
-      const box = strokes.find((r) => r.h > 100 && r.w > 100)
+      const box = strokes
+        .filter((r) => r.h > 100 && r.w > 100)
+        .sort((a, b) => b.w * b.h - a.w * a.h)[0]
       assert.ok(box, '未绘制海图区域')
       return { ...box, cx: box.x + box.w / 2, cy: box.y + box.h / 2 }
     },
@@ -366,5 +426,79 @@ for (const target of TARGETS) {
     assert.equal(total, 36, '累计邮戳 36/36')
     assert.ok(h.labels.has('航线全部完成'))
     assert.ok(h.textIncludes('累计 36/36'))
+  })
+
+  test(`${target}：海图清屏与变换落在棋盘内，标题保留且海图居中`, () => {
+    for (const info of [
+      { windowWidth: 390, windowHeight: 844, pixelRatio: 2, safeArea: { left: 0, right: 390, top: 47, bottom: 844 - 34 } },
+      { windowWidth: 844, windowHeight: 390, pixelRatio: 3, safeArea: { left: 47, right: 844 - 20, top: 8, bottom: 390 - 21 } },
+    ]) {
+      const h = hostFactory(target, { info })
+      h.tapLabel('开始投递')
+      const dpr = Math.min(2, info.pixelRatio)
+      const board = h.board()
+      const boardDevice = { x: board.x * dpr, y: board.y * dpr, w: board.w * dpr, h: board.h * dpr }
+      const within = (rect, outer) =>
+        rect.x >= outer.x - 1e-6 && rect.y >= outer.y - 1e-6 &&
+        rect.x + rect.w <= outer.x + outer.w + 1e-6 && rect.y + rect.h <= outer.y + outer.h + 1e-6
+      const clears = h.ops.filter((o) => o.kind === 'clearRect')
+      assert.ok(clears.length >= 1, '进入关卡后应清屏重绘海图')
+      for (const clear of clears) {
+        const rect = h.deviceRect(clear)
+        assert.ok(near(clear.m.a, dpr) && near(clear.m.d, dpr), '清屏变换应保持 dpr 缩放')
+        assert.ok(near(clear.m.e, boardDevice.x) && near(clear.m.f, boardDevice.y), '清屏原点应平移到棋盘左上角')
+        assert.ok(within(rect, boardDevice), '清屏区域不得越出棋盘')
+        assert.ok(
+          near(rect.x, boardDevice.x) && near(rect.y, boardDevice.y) &&
+          near(rect.w, boardDevice.w) && near(rect.h, boardDevice.h),
+          '清屏区域应正好覆盖棋盘视口',
+        )
+      }
+      const title = h.ops.find((o) => o.kind === 'fillText' && o.text === '第1关 · 风帆湾')
+      assert.ok(title, '进入关卡应绘制标题')
+      const titlePoint = h.devicePoint(title)
+      assert.ok(titlePoint.y < boardDevice.y, '标题应位于棋盘上方')
+      for (const clear of clears) {
+        const rect = h.deviceRect(clear)
+        const covered = titlePoint.x >= rect.x && titlePoint.x <= rect.x + rect.w &&
+          titlePoint.y >= rect.y && titlePoint.y <= rect.y + rect.h
+        assert.equal(covered, false, '清屏不得擦除标题')
+      }
+      const hint = h.ops.filter((o) => o.kind === 'fillText' && o.text.includes('向右划')).at(-1)
+      assert.ok(hint, '应绘制底部提示')
+      const hintPoint = h.devicePoint(hint)
+      assert.ok(hintPoint.y > boardDevice.y + boardDevice.h, '提示应位于棋盘下方')
+      assert.ok(near(hint.m.e, 0) && near(hint.m.f, 0), '海图渲染后应恢复宿主坐标系')
+      const deep = h.ops.filter((o) => {
+        if (o.kind !== 'fillRect' || o.style !== '#227B91') return false
+        const rect = h.deviceRect(o)
+        return within(rect, boardDevice) && near(rect.w, boardDevice.w) && near(rect.h, boardDevice.h)
+      })
+      assert.equal(deep.length, 1, '棋盘视口应填充不透明深海蓝底色，避免透明带')
+      const paper = h.ops
+        .filter((o) => o.kind === 'fillRect' && o.style === '#FFF6DF' && within(h.deviceRect(o), boardDevice))
+        .sort((a, b) => b.w * b.h - a.w * a.h)[0]
+      assert.ok(paper, '海图图纸应绘制在棋盘内')
+      const paperRect = h.deviceRect(paper)
+      assert.ok(near(paperRect.x + paperRect.w / 2, boardDevice.x + boardDevice.w / 2, 1e-3), '海图应水平居中于棋盘')
+      assert.ok(near(paperRect.y + paperRect.h / 2, boardDevice.y + boardDevice.h / 2, 1e-3), '海图应垂直居中于棋盘')
+    }
+  })
+
+  test(`${target}：首次无存档或空串不提示坏档，真实坏档仍恢复`, () => {
+    for (const options of [{}, { storage: '' }]) {
+      const fresh = hostFactory(target, options)
+      assert.equal(fresh.textIncludes('存档损坏'), false, '首次空存储不得误报坏档')
+      assert.deepEqual(fresh.state().best, Array(12).fill(0))
+      if ('storage' in options) assert.equal(fresh.raw(), '', '空串按无档处理，不改写存档')
+      fresh.tapLabel('开始投递')
+      assert.deepEqual(fresh.state().active.moves, [])
+      fresh.swipeDir('right')
+      assert.deepEqual(fresh.state().active.moves, ['right'])
+      assert.ok(fresh.raw()?.startsWith('{"v":1'))
+    }
+    const bad = hostFactory(target, { storage: '{坏档' })
+    assert.ok(bad.labels.has('存档损坏，已恢复为初始进度'), '真实坏档仍需提示')
+    assert.ok(bad.raw()?.startsWith('{"v":1'), '真实坏档仍重写默认档')
   })
 }

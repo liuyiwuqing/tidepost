@@ -56,10 +56,14 @@ export type SeaCanvas = {
 }
 
 // 原生端传入显式视口；Web 端省略时保持原有 clientWidth/devicePixelRatio 行为。
+// offsetX/offsetY 指向共享画布中的目标区域（CSS 像素），background 为清屏后的不透明底色。
 export type SeaViewport = {
   width: () => number
   height: () => number
   dpr: () => number
+  offsetX?: () => number
+  offsetY?: () => number
+  background?: () => string
   observeResize?: boolean
 }
 
@@ -116,9 +120,23 @@ export function createSea(canvas: SeaCanvas, viewport?: SeaViewport): SeaControl
 
   function render(model: SeaModel | null): void {
     last = model
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-    ctx.clearRect(0, 0, viewport?.width() ?? canvas.clientWidth ?? 320, viewport?.height() ?? canvas.clientHeight ?? 320)
-    if (!model || model.rows.length === 0) return
+    const cssW = viewport?.width() ?? canvas.clientWidth ?? 320
+    const cssH = viewport?.height() ?? canvas.clientHeight ?? 320
+    const offsetX = viewport?.offsetX?.() ?? 0
+    const offsetY = viewport?.offsetY?.() ?? 0
+    // 保存宿主变换：原生端与界面共用一张画布，渲染后必须恢复到宿主坐标系。
+    ctx.save()
+    ctx.setTransform(dpr, 0, 0, dpr, offsetX * dpr, offsetY * dpr)
+    ctx.clearRect(0, 0, cssW, cssH)
+    const background = viewport?.background?.()
+    if (background) {
+      ctx.fillStyle = background
+      ctx.fillRect(0, 0, cssW, cssH)
+    }
+    if (!model || model.rows.length === 0) {
+      ctx.restore()
+      return
+    }
 
     const box = metrics(model)
     const s = box.cell
@@ -153,6 +171,7 @@ export function createSea(canvas: SeaCanvas, viewport?: SeaViewport): SeaControl
     }
 
     drawBoat(box, model)
+    ctx.restore()
   }
 
   function drawPaper(box: Box): void {

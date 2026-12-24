@@ -113,7 +113,7 @@
     "acceptance": "核心可回放，损坏存档恢复，pnpm test 和 typecheck 通过",
     "status": "PASS",
     "issues": "未改 Web 玩法与存档契约 tidepost.v1",
-    "result": "三端严格类型检查通过，58/58 自动化测试通过",
+    "result": "三端严格类型检查通过，62/62 自动化测试通过（含原生 VM/回归 20 项）",
     "at": "2026-12-24T04:00:00.000Z"
   },
   {
@@ -134,12 +134,12 @@
     "name": "自动化测试",
     "owner": "qa-engineer",
     "input": "体验优化交付物",
-    "process": "扩充 16 项无浏览器 VM/契约测试并接入 pnpm qa",
+    "process": "扩充 20 项无浏览器 VM/契约与缺陷回归测试并接入 pnpm qa",
     "files": ["tests/native.test.mjs", "tools/qa.mjs", "output/qa.json", "qa/IDE-VALIDATION.md"],
     "acceptance": "pnpm qa 加 IDE 与真机证据，分层列失败复现和剩余风险",
     "status": "PARTIAL",
     "issues": "双端 IDE 证据已采集；真机未验，故仍 PARTIAL",
-    "result": "本地 58/58 通过，含双端 12 关最短解 36/36 规则一致；IDE 首关实测见 qa/IDE-VALIDATION.md",
+    "result": "本地 62/62 通过，含双端 12 关最短解 36/36 与清屏/变换/首次无档回归；IDE 首关复测见 qa/IDE-VALIDATION.md",
     "at": "2026-12-24T04:00:00.000Z"
   },
   {
@@ -151,8 +151,8 @@
     "files": ["qa/WEB-VALIDATION.md", "qa/ROUTE-VERIFICATION.md", "qa/IDE-VALIDATION.md"],
     "acceptance": "pnpm qa 加 IDE 与真机证据，分层列失败复现和剩余风险",
     "status": "PARTIAL",
-    "issues": "0.2.0 双端真机游玩未执行；IDE 实测发现原生绘制偏移缺陷",
-    "result": "Web 全关 36/36；原生双端 IDE 首关 2 航次归港，仅测试标识范围",
+    "issues": "0.2.0 双端真机游玩未执行；原生绘制偏移与微信首次无档误提示已在 IDE 复测修复",
+    "result": "Web 全关 36/36；原生双端 IDE 首关 2 航次归港并复测两处缺陷修复，仅测试标识范围",
     "at": "2026-12-24T04:00:00.000Z"
   },
   {
@@ -160,12 +160,12 @@
     "name": "平台适配",
     "owner": "douyin-platform-engineer",
     "input": "真实游玩交付物",
-    "process": "生成 dist/douyin 与 dist/wechat 自包含包、做 VM 契约测试，并在双端 IDE 独立副本用测试标识编译与模拟器首关实测",
+    "process": "生成 dist/douyin 与 dist/wechat 自包含包、做 VM 契约与回归测试，并在双端 IDE 独立副本用测试标识编译、复测首关与缺陷修复",
     "files": ["dist/douyin/game.js", "dist/wechat/game.js", "tests/native.test.mjs", "qa/IDE-VALIDATION.md"],
     "acceptance": "pnpm build:douyin，记录工具、手机、授权拒绝与缺项",
     "status": "PARTIAL",
-    "issues": "IDE 编译与模拟器首关 PASS（测试标识）；原生海图绘制偏移/透明清屏与微信首次无档提示待修；正式 AppID 与真机 BLOCKED",
-    "result": "抖音 71,402 B / 微信 71,481 B（各 6 文件）；双端 IDE 首关 2 航次 3 邮戳，控制台无 error/warn",
+    "issues": "IDE 编译与模拟器首关 PASS（测试标识）；海图偏移/透明清屏与微信首次无档提示已修复并复测；正式 AppID 与真机 BLOCKED",
+    "result": "抖音 72,719 B / 微信 72,798 B（各 6 文件）；双端 IDE 首关 2 航次 3 邮戳，应用 error/exception 为 0（微信含 1 条平台基础库 HarmonyOS 提示 warn）",
     "at": "2026-12-24T04:00:00.000Z"
   },
   {

@@ -26,7 +26,7 @@ M4 的首次交付仅代表可审查。两次交接后均由主控发现问题�
 |---|---|---|
 |官方平台文档复核（2026-12-24）|PASS|抖音开发指南与微信入门/代码包与 `studio-docs` 一致，见 [TECHNICAL-ARCHITECTURE.md](TECHNICAL-ARCHITECTURE.md)|
 |共享渲染视口与原生运行时|PASS|`src/sea.ts` 最小扩展、`src/native-runtime.ts`，Web 行为与 `tidepost.v1` 不变|
-|抖音/微信独立入口与构建|PASS|`native/*`、`tools/build-native.mjs`；71,402 B / 71,481 B，各 6 文件|
-|原生 VM 契约与三端规则一致|PASS|`tests/native.test.mjs` 16 项；`pnpm test` 58/58，双端 12 关 36/36|
+|抖音/微信独立入口与构建|PASS|`native/*`、`tools/build-native.mjs`；72,719 B / 72,798 B，各 6 文件|
+|原生 VM 契约与三端规则一致|PASS|`tests/native.test.mjs` 20 项；`pnpm test` 62/62，双端 12 关 36/36 与清屏/变换/首次无档回归|
 |工作室 QA 与本地候选|PASS（本地）|`pnpm qa` 7/7、`pnpm candidate`、`pnpm select 0.2.0`、`pnpm status`；工具 gap 已登记|
-|双端 IDE、真机、上传与合规|IDE 测试标识实测 PASS；真机/上传/合规 BLOCKED / NOT STARTED|双端 IDE 编译与首关模拟器归港已实测（[IDE 证据](qa/IDE-VALIDATION.md)，绘制偏移缺陷另记）；正式 AppID、真机、上传仍缺 Owner 授权，见 [验收报告](PROJECT-ACCEPTANCE-REPORT.md) 第八节|
+|双端 IDE、真机、上传与合规|IDE 测试标识实测 PASS；真机/上传/合规 BLOCKED / NOT STARTED|双端 IDE 编译与首关模拟器归港已实测，海图偏移/透明清屏与微信首次无档提示已修复并复测（[IDE 证据](qa/IDE-VALIDATION.md)）；正式 AppID、真机、上传仍缺 Owner 授权，见 [验收报告](PROJECT-ACCEPTANCE-REPORT.md) 第八节|

@@ -4,7 +4,7 @@
 
 **本地 Web MVP 通过。** 在生产构建预览和离线 HTML 中分别从首关打到终章，均获得 36/36 枚邮戳。通过严格类型检查和全部 42 项自动化测试。两个独立的 Orca Worker 交付了代码和测试。平台发布、手机真机验证和真实用户留存验证不在本次结论内。
 
-**0.2.0 三端适配与本地候选 PASS（本地自动化与构建）；双端 IDE 编译与首关模拟器归港已用测试标识实测 PASS（画面缺陷另记）。** 2026-12-24 在本工作树 `liuyiwuqing/tidepost-release` 补齐抖音/微信原生入口与工作室 QA/候选流程，58/58 自动化测试通过，`releases/v0.2.0` 为本地候选。随后抖音 4.5.7 / 微信 2.02.2612112 在独立副本完成编译与第 1 关 2 航次归港；正式 AppID、真机、上传与审核仍未执行，详见第八节。
+**0.2.0 三端适配与本地候选 PASS（本地自动化与构建）；双端 IDE 编译、首关模拟器归港与两处缺陷修复复验 PASS（测试标识范围）。** 2026-12-24 在本工作树 `liuyiwuqing/tidepost-release` 补齐抖音/微信原生入口与工作室 QA/候选流程，62/62 自动化测试通过（含原生 VM/回归 20 项），`releases/v0.2.0` 为本地候选（修复前生成的不可变归档，摘要绑定校验仍通过）。随后抖音 4.5.7 / 微信 2.02.2612112 在独立副本完成编译与第 1 关 2 航次归港；原生海图绘制偏移/透明清屏与微信首次无档误提示已修复，补回归测试并重新构建、在双端 IDE 复测；正式 AppID、真机、上传与审核仍未执行，详见第八节。
 
 ## 一、游戏与交付
 
@@ -89,15 +89,16 @@ Orca 1.4.310，本地 Run `run_41b453f9c296`，工作项 25。Codex 负责立项
 
 |状态|范围|结论与证据|
 |---|---|---|
-|PASS · 完成且已验证|规则、类型与自动化测试|`pnpm typecheck` 三套严格配置退出 0；`pnpm test` 58/58 通过（原 42 项不变，新增 16 项无浏览器 VM/契约测试）；双端在模拟宿主中按最短解复现 12 关 36/36 邮戳，并与 `core.ts` 逐字节核对存档|
-|PASS · 完成且已验证|三端本地构建与预算|`pnpm build` / `build:web` 39,736 B（3 文件）；`build:douyin` 71,402 B（6 文件）；`build:wechat` 71,481 B（6 文件），均远低于 4MB 保守主包预算；产物无 `window`/`document`、无跨端标记、无远程 URL|
+|PASS · 完成且已验证|规则、类型与自动化测试|`pnpm typecheck` 三套严格配置退出 0；`pnpm test` 62/62 通过（原 42 项不变，新增 20 项无浏览器 VM/契约与缺陷回归测试）；双端在模拟宿主中按最短解复现 12 关 36/36 邮戳，并与 `core.ts` 逐字节核对存档|
+|PASS · 完成且已验证|三端本地构建与预算|`pnpm build` / `build:web` 39,894 B（3 文件）；`build:douyin` 72,719 B（6 文件）；`build:wechat` 72,798 B（6 文件），均远低于 4MB 保守主包预算；产物无 `window`/`document`、无跨端标记、无远程 URL|
 |PASS · 完成且已验证|工作室本地 QA 与候选|`pnpm qa` 7 条命令退出 0；`pnpm candidate` 生成 `releases/v0.2.0`；`pnpm select 0.2.0` 与 `pnpm status` 校验 `qaSha256` / `buildsSha256` / `manifestSha256` 一致；`releases/history.jsonl` 留痕|
 |PASS · 测试标识范围已验证|双端 IDE 编译与模拟器首关|抖音 4.5.7 用测试 AppID `testAppId`、微信 2.02.2612112 用工作室唯一小游戏测试号副本，在独立可写副本完成真实编译与首关「向右→向下」2 航次 3 邮戳归港；控制台无 error/warn。测试标识仅写忽略副本，仓库模板仍无正式 AppID。详见 [IDE 实测](qa/IDE-VALIDATION.md)|
-|PARTIAL · 已实现但未充分验证|原生交互、安全区、音频与画面|竖屏 390×844 与横屏 844×390 含安全区插值的 VM 断言通过；IDE 实测发现双端共有的海图绘制偏移/透明清屏画面缺陷（标题被清、棋盘左上偏移）与微信首次无档误提示「存档损坏」，本次未改渲染/玩法源码；原生听感、真实系统手势边缘、长时运行与设备性能未验|
+|PASS · 已修并验证（模拟器范围）|原生海图绘制与首次空存档提示|根因修复：`src/sea.ts` 支持视口偏移/底色并在渲染后恢复宿主变换，`src/native-runtime.ts` 传入 `(boardLeft, boardTop)` 与 `#227B91` 棋盘底色、清屏限制在棋盘视口并恢复宿主坐标系，`load()` 将缺键/空串按新玩家无档处理。VM 新增双端清屏/变换/标题/底色/居中与首次无档回归（20/20，总计 62/62）。双端 IDE 重新编译复测首关 PASS：标题保留、海图居中、无透明带；微信清空存储后首页无「存档损坏」且未误写默认档；截图与前后对比见 [IDE 实测](qa/IDE-VALIDATION.md)|
+|PARTIAL · 已实现但未充分验证|原生交互、安全区、音频与真机画面表现|竖屏 390×844 与横屏 844×390 含安全区插值 VM 断言通过；IDE 模拟器画面对比 PASS；原生听感、真实系统手势边缘、长时运行与设备性能未验|
 |PARTIAL · 工具适配|独立项目接入工作室脚本|工作室 `shared-tools/build/release.mjs` 硬编码 `shared-assets` 复制与固定 9 条 QA 命令，独立项目无法直接运行；本仓提供等价 `tools/qa.mjs` 与 `tools/release.mjs`，保持相同的 `output/qa.json`、`candidate.json`、`sizes.json`、`manifest.json` 与 `select/rollback/status/serve` 契约。待工作室根目录统一支持独立项目后再切回共享脚本|
 |BLOCKED · 需 Owner 授权|正式 AppID、预览上传与主体合规|缺正式 AppID（微信 `appid: ""`，抖音未设 appid）与账号授权；未扫码、未预览、未上传。恢复条件：Owner 提供正式 AppID 并授权预览/上传与真机验证，另核主体、类目、备案/版号适用性与隐私配置|
 |NOT STARTED · 未执行|双端 Android/iPhone 真机、外部预览、审核、灰度、正式发布与线上监控|本轮止于本地模拟宿主与本地候选，无远端推送、无公网部署|
 
-原生端实现要点：触摸滑动复用 `MIN_DRAG_PX=18` 与 `AXIS_RATIO=1.2`，多指取消；画布按钮覆盖首页、邮册、四向、撤销、重来、暂停、静音、结算与换关确认；`onHide` 暂停并销毁音频，`onShow` 重绘但保持暂停直到点「继续」；`getStorageSync/setStorageSync` 坏档与写入拒绝降级；三枚原创 WAV 由 `tools/make-audio.mjs` 合成，音频能力缺失时静默降级；无外部网络与远程资源。详见 [原生 VM 证据](qa/NATIVE-VALIDATION.md)、[双端 IDE 实测](qa/IDE-VALIDATION.md)、[阶段台账](docs/stages.json) 与 [发布台账](docs/RELEASE.md)。
+原生端实现要点：触摸滑动复用 `MIN_DRAG_PX=18` 与 `AXIS_RATIO=1.2`，多指取消；画布按钮覆盖首页、邮册、四向、撤销、重来、暂停、静音、结算与换关确认；`onHide` 暂停并销毁音频，`onShow` 重绘但保持暂停直到点「继续」；`getStorageSync/setStorageSync` 坏档与写入拒绝降级；三枚原创 WAV 由 `tools/make-audio.mjs` 合成，音频能力缺失时静默降级；无外部网络与远程资源。原生海图在共享画布内按棋盘视口偏移渲染（底色 `#227B91`、渲染后恢复宿主变换）；首次无存档（含微信缺键空串）按新玩家处理，真实坏档与存储拒绝仍降级。详见 [原生 VM 证据](qa/NATIVE-VALIDATION.md)、[双端 IDE 实测](qa/IDE-VALIDATION.md)、[阶段台账](docs/stages.json) 与 [发布台账](docs/RELEASE.md)。
 
-2026-12-24 双端 IDE 实测补充：抖音副本使用 `testAppId`，用点击开始 + 右滑 + 点击 ↓ 按钮完成首关；微信副本使用工作室小游戏测试号，用点击开始 + 右滑 + 下滑完成首关；两端 `tidepost.v1` 探针均从 `moves:[]` → `["right"]` → `best:[2,…] / active:null`，结算显示 2 航次 3 邮戳。实测发现 `src/native-runtime.ts` 调用 `sea.render` 未平移到 `(boardLeft, boardTop)` 且 `clearRect` 以 dpr 清掉左上大片区域，导致标题被清、棋盘偏移与透明带（抖音白 / 微信黑）；VM 测试未覆盖实际像素合成。该缺陷与微信首次无档误提示未在本次改动范围内修复，正式 AppID、真机、预览上传与审核仍为 BLOCKED/NOT STARTED。
+2026-12-24 双端 IDE 实测与修复复验补充：首次实测中抖音副本使用 `testAppId`、微信副本使用工作室小游戏测试号完成编译与首关；发现两处缺陷——`src/native-runtime.ts` 调用 `sea.render` 未平移到 `(boardLeft, boardTop)` 且 `clearRect` 以 dpr 清掉左上大片区域，导致标题被清、棋盘偏移与透明带（抖音白 / 微信黑）；微信首次无档时 `getStorageSync` 缺键返回空串被 `decode` 判坏档并误提示「存档损坏」。本轮已修复并在双端独立副本重新编译复测：两端清空存储后以点击开始 + 右滑 + 下滑完成首关，`tidepost.v1` 探针均从 `moves:[]` → `["right"]` → `best:[2,…] / active:null`，结算显示 2 航次 3 邮戳，标题完整、海图居中、棋盘深海蓝底、无透明带；微信首页 0/36 且无坏档提示（抖音同样无提示），应用 console error/exception 为 0（微信仅 1 条平台基础库 HarmonyOS 提示 warn）。根因、修复与前后对比见 [IDE 实测](qa/IDE-VALIDATION.md)。正式 AppID、真机、预览上传与审核仍为 BLOCKED/NOT STARTED。
