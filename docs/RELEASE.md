@@ -3,7 +3,7 @@
 |版本|状态|提交/标签|说明|
 |---|---|---|---|
 |0.1.0|本地 Web MVP 签收|`69c3424`，无远端|36/36 邮戳，42/42 测试，离线单文件；无平台发布|
-|0.2.0|本地候选（未上传）|本工作树分支提交前生成，无标签|`releases/v0.2.0` 含 Web/抖音/微信三端与本地 QA 报告；`pnpm select 0.2.0` 与 `pnpm status` 校验通过|
+|0.2.0|本地候选 + GitHub Pages 公网预览|`0691ec6`（源码 main）；`gh-pages` 部署提交 `3f77bd1`，无标签|`releases/v0.2.0` 含 Web/抖音/微信三端与本地 QA 报告；`pnpm select 0.2.0` 与 `pnpm status` 校验通过；Web 构建已部署 <https://liuyiwuqing.github.io/tidepost/> 并实测首关通关|
 
 ## 本地候选流程
 
@@ -16,10 +16,10 @@
 |本地测试与构建|PASS|PASS|PASS|
 |IDE 编译|不适用|BLOCKED|BLOCKED|
 |真机|PARTIAL（0.1.0 仿真）|BLOCKED|BLOCKED|
-|预览与上传|NOT STARTED|BLOCKED|BLOCKED|
+|预览与上传|PASS（GitHub Pages 公网预览，2026-12-24）|BLOCKED|BLOCKED|
 |审核、灰度、正式版|NOT STARTED|NOT STARTED|NOT STARTED|
 
-恢复条件：Owner 提供正式 AppID 与账号授权，导入产物可写副本完成 IDE 与真机验收，并核对主体、类目、备案/版号适用性、隐私与内容权利。当前未推送远端、未创建标签、未上传、未发布。
+恢复条件：Owner 提供正式 AppID 与账号授权，导入产物可写副本完成 IDE 与真机验收，并核对主体、类目、备案/版号适用性、隐私与内容权利。源码 main 已推送到公开仓库 `liuyiwuqing/tidepost`；平台侧仍未上传、未发布，未创建版本标签。
 
 ## 工具差异
 

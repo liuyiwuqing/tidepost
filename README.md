@@ -2,6 +2,11 @@
 
 短局航海解谜。划一次，船滑到障碍前，沿路投递。潮门每个有效航次切换一次。送完所有信后停在灯塔，尝试以最短航次集齐 36 枚邮戳。
 
+## 在线试玩
+
+- GitHub Pages 公网地址：<https://liuyiwuqing.github.io/tidepost/>（公开仓库 <https://github.com/liuyiwuqing/tidepost>）。2026-12-24 由 0.2.0 已选候选 Web 构建经 QA 哈希校验后部署到 `gh-pages`；ego-browser 实测首页、开始投递、第 1 关向右→向下 2 航次归港并获 3 枚邮戳。
+- 回滚/重发：在项目根执行 `node ../../shared-tools/build/deploy.mjs --repo liuyiwuqing/tidepost rollback --sha <gh-pages 已验提交>`；重新部署用 `node ../../shared-tools/build/deploy.mjs --repo liuyiwuqing/tidepost --version 0.2.0`。
+
 ## 三端与版本
 
 - **0.1.0 本地 Web MVP**：[项目验收报告](PROJECT-ACCEPTANCE-REPORT.md)、[浏览器证据](qa/WEB-VALIDATION.md)、随附离线单文件 `Tidepost-0.1.0.html`。Web 行为与存档契约 `tidepost.v1` 保持不变。
